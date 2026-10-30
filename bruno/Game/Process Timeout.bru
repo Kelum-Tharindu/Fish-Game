@@ -1,0 +1,26 @@
+meta {
+  name: Process Timeout
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/game/timeout
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "deadlineAt": "{{roundDeadlineAt}}"
+  }
+}
+
+docs {
+  Send after the saved deadline expires. Repeating this request for the same deadline returns 409 rather than losing another life.
+}

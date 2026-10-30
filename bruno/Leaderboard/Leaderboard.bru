@@ -1,0 +1,15 @@
+meta {
+  name: Leaderboard
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/leaderboard/{{difficulty}}?page={{page}}&size={{size}}
+  body: none
+  auth: none
+}
+
+docs {
+  Difficulty is EASY, MEDIUM, HARD, or HARDEST. Page is zero-based; size is between 1 and 100.
+}

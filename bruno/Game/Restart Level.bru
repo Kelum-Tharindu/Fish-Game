@@ -1,0 +1,19 @@
+meta {
+  name: Restart Level
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/game/restart
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+docs {
+  Available when the player has zero lives. Marks the old attempt failed and resets the level run.
+}

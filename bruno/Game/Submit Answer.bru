@@ -1,0 +1,27 @@
+meta {
+  name: Submit Answer
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/game/answer
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "challengeToken": "{{fishChallengeToken}}",
+    "answer": {{answer}}
+  }
+}
+
+docs {
+  The answer variable must be a number. Tokens are single-use. An expired answer is rejected; use Timeout or Resume to process the loss.
+}

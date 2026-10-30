@@ -1,0 +1,28 @@
+meta {
+  name: Logout
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/logout
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+script:post-response {
+  if (res.getStatus() === 204) {
+    bru.setEnvVar("csrfToken", "");
+    bru.setEnvVar("fishChallengeToken", "");
+    bru.setEnvVar("roundDeadlineAt", "");
+    bru.setEnvVar("recoveryChallengeToken", "");
+  }
+}
+
+docs {
+  Invalidates the session. Requires a fresh post-login CSRF token.
+}

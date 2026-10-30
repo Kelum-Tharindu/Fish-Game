@@ -1,0 +1,27 @@
+meta {
+  name: Submit Recovery Answer
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/recovery/answer
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "challengeToken": "{{recoveryChallengeToken}}",
+    "answer": {{recoveryAnswer}}
+  }
+}
+
+docs {
+  A correct answer restores exactly one life. A wrong or expired token requires another puzzle.
+}

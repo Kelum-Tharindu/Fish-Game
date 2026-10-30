@@ -1,0 +1,21 @@
+meta {
+  name: Get CSRF Token
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/csrf
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setEnvVar("csrfToken", res.getBody().token);
+  }
+}
+
+docs {
+  Run before register or login, and again after login. Bruno must retain the session cookie. Stores the token in the selected environment.
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Resume Game
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/game/resume
+  body: none
+  auth: none
+}
+
+docs {
+  Returns the active checkpoint and processes an expired deadline. Fetch Get Current Round to obtain the puzzle.
+}

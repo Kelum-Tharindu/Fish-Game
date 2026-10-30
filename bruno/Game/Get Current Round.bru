@@ -1,0 +1,23 @@
+meta {
+  name: Get Current Round
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/game/round
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    const body = res.getBody();
+    bru.setEnvVar("fishChallengeToken", body.challengeToken);
+    bru.setEnvVar("roundDeadlineAt", body.deadlineAt);
+  }
+}
+
+docs {
+  Stores the challenge token and deadline. The image is a data URI; count the objects and set the numeric answer in the Local environment before submitting.
+}

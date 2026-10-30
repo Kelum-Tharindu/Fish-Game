@@ -1,0 +1,15 @@
+meta {
+  name: Get Profile
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/profile
+  body: none
+  auth: none
+}
+
+docs {
+  Returns the authenticated player profile, difficulty progress, and level history.
+}

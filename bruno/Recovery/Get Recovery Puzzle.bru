@@ -1,0 +1,21 @@
+meta {
+  name: Get Recovery Puzzle
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/recovery/puzzle
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setEnvVar("recoveryChallengeToken", res.getBody().challengeToken);
+  }
+}
+
+docs {
+  Available only at zero lives. Saves the Banana challenge token; set the numeric recoveryAnswer after solving the image.
+}
