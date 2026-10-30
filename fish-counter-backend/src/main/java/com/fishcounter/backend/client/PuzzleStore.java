@@ -13,7 +13,20 @@ public class PuzzleStore {
   }
 
   public record Challenge(
-      long userId, long levelAttemptId, int roundNo, Type type, int answer, Instant expiresAt) {}
+      long userId,
+      long levelAttemptId,
+      int roundNo,
+      Type type,
+      int answer,
+      Instant expiresAt,
+      String image) {
+    public Challenge(
+        long userId, long levelAttemptId, int roundNo, Type type, int answer, Instant expiresAt) {
+      this(userId, levelAttemptId, roundNo, type, answer, expiresAt, "");
+    }
+  }
+
+  public record Active(String token, Challenge challenge) {}
 
   private static final int MAX_ENTRIES = 10000;
   private final SecureRandom random = new SecureRandom();
@@ -36,6 +49,28 @@ public class PuzzleStore {
     } while (entries.containsKey(token));
     entries.put(token, challenge);
     return token;
+  }
+
+  public synchronized Optional<Active> find(
+      long userId, long levelAttemptId, int roundNo, Type type, Instant deadline) {
+    Instant now = Instant.now();
+    entries.values().removeIf(c -> !c.expiresAt().isAfter(now));
+    return entries.entrySet().stream()
+        .filter(
+            e -> {
+              var c = e.getValue();
+              return c.userId() == userId
+                  && c.levelAttemptId() == levelAttemptId
+                  && c.roundNo() == roundNo
+                  && c.type() == type
+                  && (deadline == null || c.expiresAt().equals(deadline));
+            })
+        .map(e -> new Active(e.getKey(), e.getValue()))
+        .findFirst();
+  }
+
+  public synchronized void invalidate(long userId, long levelAttemptId) {
+    entries.values().removeIf(c -> c.userId() == userId && c.levelAttemptId() == levelAttemptId);
   }
 
   public synchronized Optional<Challenge> consume(

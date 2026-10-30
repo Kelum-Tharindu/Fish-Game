@@ -35,6 +35,6 @@ public class RoundAttempt {
   @Column(name = "time_taken", nullable = false, precision = 19, scale = 4)
   private BigDecimal timeTaken;
 
-  @Column(name = "points_awarded", nullable = false, precision = 19, scale = 4)
+  @Column(name = "points_awarded", nullable = false, precision = 30, scale = 12)
   private BigDecimal pointsAwarded;
 }

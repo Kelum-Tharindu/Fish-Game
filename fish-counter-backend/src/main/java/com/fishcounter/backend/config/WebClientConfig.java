@@ -19,6 +19,9 @@ public class WebClientConfig {
         HttpClient.create()
             .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectTimeout)
             .responseTimeout(Duration.ofMillis(responseTimeout));
-    return builder.clientConnector(new ReactorClientHttpConnector(client)).build();
+    return builder
+        .clientConnector(new ReactorClientHttpConnector(client))
+        .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(2_100_000))
+        .build();
   }
 }

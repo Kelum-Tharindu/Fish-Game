@@ -8,11 +8,14 @@ import java.time.Instant;
 public final class GameDto {
   private GameDto() {}
 
-  public record StartGameRequest(@NotNull Difficulty difficulty) {}
+  public record StartGameRequest(@NotNull Difficulty difficulty, @Positive Integer level) {}
+
+  public record TimeoutRequest(@NotNull Instant deadlineAt) {}
 
   public record SubmitAnswerRequest(@NotBlank String challengeToken, @NotNull Integer answer) {}
 
-  public record RoundResponse(String image, String challengeToken, Instant deadlineAt) {}
+  public record RoundResponse(
+      String image, String question, String challengeToken, Instant deadlineAt) {}
 
   public record AnswerResponse(
       boolean correct,

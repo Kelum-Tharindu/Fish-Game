@@ -1,3 +1,58 @@
 package com.fishcounter.backend.client;
 
-public class FishApiClient {}
+import com.fasterxml.jackson.databind.JsonNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.server.ResponseStatusException;
+
+@Component
+public class FishApiClient implements PuzzleClient {
+  private static final Logger log = LoggerFactory.getLogger(FishApiClient.class);
+  private final WebClient web;
+  private final String url;
+
+  public FishApiClient(WebClient web, @Value("${app.fish-api-url}") String url) {
+    this.web = web;
+    this.url = url;
+  }
+
+  @Override
+  public Puzzle fetchPuzzle() {
+    try {
+      JsonNode data =
+          web.get()
+              .uri(
+                  org.springframework.web.util.UriComponentsBuilder.fromUriString(url)
+                      .replaceQueryParam("out", "json")
+                      .replaceQueryParam("base64", "yes")
+                      .build()
+                      .toUri())
+              .retrieve()
+              .bodyToMono(JsonNode.class)
+              .block();
+      if (data == null
+          || !data.path("question").isTextual()
+          || data.path("question").asText().isBlank()
+          || !data.path("fish").isIntegralNumber()
+          || !data.path("fish").canConvertToInt()
+          || !data.path("chest").isIntegralNumber()
+          || !data.path("chest").canConvertToInt()
+          || data.path("fish").intValue() < 0
+          || data.path("chest").intValue() < 0)
+        throw new IllegalArgumentException("Invalid Fish API response");
+      return new Puzzle(
+          PuzzleClient.pngDataUri(data.path("question").asText()),
+          data.path("fish").intValue(),
+          data.path("chest").intValue());
+    } catch (RuntimeException ex) {
+      log.warn(
+          "Fish puzzle service unavailable or returned invalid data ({})",
+          ex.getClass().getSimpleName());
+      throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Fish puzzle service unavailable");
+    }
+  }
+}

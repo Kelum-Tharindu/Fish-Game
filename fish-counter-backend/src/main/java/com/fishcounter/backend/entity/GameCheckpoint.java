@@ -37,7 +37,7 @@ public class GameCheckpoint {
   @Column(name = "lives_lost", nullable = false)
   private int livesLost;
 
-  @Column(name = "running_score", nullable = false, precision = 19, scale = 4)
+  @Column(name = "running_score", nullable = false, precision = 30, scale = 12)
   private BigDecimal runningScore;
 
   @Column(name = "saved_at", nullable = false)

@@ -9,7 +9,10 @@ public final class ProgressDto {
   private ProgressDto() {}
 
   public record PlayerProfileResponse(
-      Long id, String username, List<DifficultyProgressResponse> progress) {}
+      Long id,
+      String username,
+      List<DifficultyProgressResponse> progress,
+      List<LevelHistoryResponse> history) {}
 
   public record DifficultyProgressResponse(
       Difficulty difficulty, int highestLevel, long totalScore) {}

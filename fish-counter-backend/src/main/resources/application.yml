@@ -21,7 +21,8 @@ server:
     session:
       cookie:
         http-only: true
-        same-site: lax
+        same-site: ${SESSION_COOKIE_SAME_SITE:lax}
+        secure: ${SESSION_COOKIE_SECURE:false}
 app:
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
   fish-api-url: ${FISH_API_URL:https://marcconrad.com/uob/fish/api.php}
