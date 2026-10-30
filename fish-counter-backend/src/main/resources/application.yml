@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: fish-counter-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fish_counter}
+    username: ${DB_USERNAME:fish_counter}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  main:
+    web-application-type: servlet
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+app:
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
+  fish-api-url: ${FISH_API_URL:https://marcconrad.com/uob/fish/api.php}
+  banana-api-url: ${BANANA_API_URL:https://marcconrad.com/uob/banana/api.php}
+  http:
+    connect-timeout-ms: ${HTTP_CONNECT_TIMEOUT_MS:3000}
+    response-timeout-ms: ${HTTP_RESPONSE_TIMEOUT_MS:5000}
