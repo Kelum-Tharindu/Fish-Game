@@ -41,11 +41,21 @@ public class SecurityConfig {
 
   @Bean
   SecurityFilterChain securityFilterChain(
-      HttpSecurity http, SecurityContextRepository contexts, CsrfTokenRepository csrfTokens)
+      HttpSecurity http,
+      SecurityContextRepository contexts,
+      CsrfTokenRepository csrfTokens,
+      @Value("${app.security.csrf-enabled}") boolean csrfEnabled)
       throws Exception {
     return http.cors(cors -> {})
         .securityContext(context -> context.securityContextRepository(contexts))
-        .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
+        .csrf(
+            csrf -> {
+              if (csrfEnabled) {
+                csrf.csrfTokenRepository(csrfTokens);
+              } else {
+                csrf.disable();
+              }
+            })
         .exceptionHandling(
             errors ->
                 errors

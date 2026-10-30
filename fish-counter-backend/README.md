@@ -1,6 +1,6 @@
 ﻿# Fish Counter backend
 
-Java 21, Spring Boot 3.5 and PostgreSQL are required. Set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`, then run `mvn spring-boot:run`. Flyway applies the schema migrations and Hibernate validates the result. Other configuration includes `SERVER_PORT`, `FRONTEND_ORIGIN`, `FISH_API_URL`, `BANANA_API_URL`, `HTTP_CONNECT_TIMEOUT_MS` and `HTTP_RESPONSE_TIMEOUT_MS`. Use `SESSION_COOKIE_SECURE=true` with HTTPS; adjust `SESSION_COOKIE_SAME_SITE` for the deployed frontend origin (cross-site cookies require SameSite=None and Secure).
+Java 21, Spring Boot 3.5 and PostgreSQL are required. Set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`, then run `mvn spring-boot:run`. Flyway applies the schema migrations and Hibernate validates the result. Other configuration includes `SERVER_PORT`, `FRONTEND_ORIGIN`, `FISH_API_URL`, `BANANA_API_URL`, `HTTP_CONNECT_TIMEOUT_MS`, `HTTP_RESPONSE_TIMEOUT_MS` and `CSRF_ENABLED`. Use `SESSION_COOKIE_SECURE=true` with HTTPS; adjust `SESSION_COOKIE_SAME_SITE` for the deployed frontend origin (cross-site cookies require SameSite=None and Secure). `CSRF_ENABLED` defaults to `true` and should remain enabled for browser-based deployments.
 
 See `.env.example` for the available variables and local defaults. Copy it to `.env` and set your database credentials, then load those values into your environment or IDE run configuration before starting the application; Spring Boot does not automatically load this file.
 

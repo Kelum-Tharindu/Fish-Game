@@ -22,6 +22,11 @@ body:json {
   }
 }
 
+vars:pre-request {
+  password: 123
+  username: user
+}
+
 docs {
   Creates the user; use a unique username. Expected status: 201. Obtain CSRF first.
 }

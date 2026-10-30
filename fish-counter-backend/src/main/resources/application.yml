@@ -3,7 +3,7 @@ spring:
     name: fish-counter-backend
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/fish_counter}
-    username: ${DB_USERNAME:fish_counter}
+    username: ${DB_USERNAME:}
     password: ${DB_PASSWORD:}
   jpa:
     hibernate:
@@ -24,6 +24,8 @@ server:
         same-site: ${SESSION_COOKIE_SAME_SITE:lax}
         secure: ${SESSION_COOKIE_SECURE:false}
 app:
+  security:
+    csrf-enabled: ${CSRF_ENABLED:true}
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
   fish-api-url: ${FISH_API_URL:https://marcconrad.com/uob/fish/api.php}
   banana-api-url: ${BANANA_API_URL:https://marcconrad.com/uob/banana/api.php}

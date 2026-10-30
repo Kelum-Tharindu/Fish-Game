@@ -33,5 +33,9 @@ build/
 .vscode/
 
 /.maven-cache/
+
+# Local environment configuration
 .env
-.env
+.env.*
+!.env.example
+.idea/*
