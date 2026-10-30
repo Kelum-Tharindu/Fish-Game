@@ -18,6 +18,8 @@ class PuzzleClientTest {
   private String url;
   private WebClient web;
   private final AtomicReference<String> response = new AtomicReference<>();
+  private final AtomicReference<String> responseContentType =
+      new AtomicReference<>("application/json");
 
   @BeforeEach
   void start() throws Exception {
@@ -34,7 +36,7 @@ class PuzzleClientTest {
             }
           }
           byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.getResponseHeaders().add("Content-Type", responseContentType.get());
           exchange.sendResponseHeaders(200, bytes.length);
           try (var stream = exchange.getResponseBody()) {
             stream.write(bytes);
@@ -56,17 +58,41 @@ class PuzzleClientTest {
   }
 
   @Test
-  void mapsFishAndBananaWithoutExposingAnswersInImage() {
+  void mapsFishAndBananaResponses() {
     String png = "iVBORw0KGgoA";
     response.set("{\"question\":\"" + png + "\",\"fish\":2,\"chest\":3}");
     var f = new FishApiClient(web, url).fetchPuzzle();
     assertEquals(2, f.solution());
     assertEquals(3, f.secondOperand());
-    assertEquals("data:image/png;base64," + png, f.image());
+    assertEquals(png, f.image());
     response.set("{\"question\":\"" + png + "\",\"solution\":7}");
     var b = new BananaApiClient(web, url).fetchPuzzle();
     assertEquals(7, b.solution());
     assertEquals("data:image/png;base64," + png, b.image());
+  }
+
+  @Test
+  void passesFishImageUrlThroughWithoutFetchingIt() {
+    String imageUrl = "https://www.sanfoh.com/uob/fish/data/ch_4a8b06_233011_004x001.png";
+    response.set("{\"question\":\"" + imageUrl + "\",\"fish\":1,\"chest\":4}");
+
+    var puzzle = new FishApiClient(web, url).fetchPuzzle();
+
+    assertEquals(1, puzzle.solution());
+    assertEquals(4, puzzle.secondOperand());
+    assertEquals(imageUrl, puzzle.image());
+  }
+
+  @Test
+  void parsesFishJsonReturnedWithHtmlContentType() {
+    String png = "iVBORw0KGgoA";
+    responseContentType.set("text/html");
+    response.set("{\"question\":\"" + png + "\",\"fish\":2,\"chest\":3}");
+
+    var puzzle = new FishApiClient(web, url).fetchPuzzle();
+
+    assertEquals(2, puzzle.solution());
+    assertEquals(3, puzzle.secondOperand());
   }
 
   @Test
