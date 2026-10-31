@@ -20,6 +20,10 @@ body:json {
   }
 }
 
+vars:pre-request {
+  refreshToken: Xi3Fji61w7fwWVjoV08MeaF9tnq2vj5uHDR67I1BOFc
+}
+
 script:post-response {
   if (res.getStatus() === 200) {
     bru.setEnvVar("accessToken", res.getBody().accessToken);

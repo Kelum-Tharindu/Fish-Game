@@ -1,0 +1,181 @@
+@import 'tailwindcss';
+
+/* Design tokens: the underwater palette from the brief. */
+@theme {
+  --color-abyss: #071e35;
+  --color-deep: #103b5c;
+  --color-ocean: #087eaa;
+  --color-turquoise: #21c6c1;
+  --color-coral: #ff7b72;
+  --color-gold: #f5c96a;
+  --color-foam: #f4faff;
+  --color-mist: #a8c8d8;
+
+  --font-sans: 'Nunito Variable', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+
+  --shadow-soft: 0 12px 32px -12px rgb(0 0 0 / 0.55);
+  --shadow-glow: 0 0 0 1px rgb(33 198 193 / 0.25), 0 14px 40px -14px rgb(33 198 193 / 0.4);
+
+  --animate-bubble: bubble-rise 16s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-sway: sway 6s ease-in-out infinite;
+  --animate-spin-slow: spin 1.1s linear infinite;
+
+  @keyframes bubble-rise {
+    0% {
+      transform: translateY(0) translateX(0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.55;
+    }
+    90% {
+      opacity: 0.35;
+    }
+    100% {
+      transform: translateY(-115vh) translateX(18px);
+      opacity: 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-2deg);
+    }
+    50% {
+      transform: rotate(2deg);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-abyss font-sans text-foam antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-extrabold tracking-tight;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+
+  ::selection {
+    background: rgb(33 198 193 / 0.45);
+  }
+}
+
+@layer components {
+  /* ---- surfaces ---- */
+  .card {
+    @apply rounded-3xl border border-white/10 bg-deep/70 p-6 shadow-soft backdrop-blur-sm;
+  }
+
+  .card-glow {
+    @apply shadow-glow;
+  }
+
+  /* ---- buttons ---- */
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-base font-bold transition duration-150 select-none;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-turquoise text-abyss shadow-lg shadow-turquoise/20 hover:bg-[#4fe0db] active:translate-y-px;
+    @apply disabled:hover:bg-turquoise;
+  }
+
+  .btn-gold {
+    @apply bg-gold text-abyss shadow-lg shadow-gold/20 hover:bg-[#ffdd8f] active:translate-y-px;
+    @apply disabled:hover:bg-gold;
+  }
+
+  .btn-secondary {
+    @apply border border-white/20 bg-white/5 text-foam hover:bg-white/10 active:translate-y-px;
+  }
+
+  .btn-danger {
+    @apply bg-coral text-abyss hover:bg-[#ff958e] active:translate-y-px disabled:hover:bg-coral;
+  }
+
+  .btn-lg {
+    @apply min-h-14 px-8 text-lg;
+  }
+
+  /* ---- forms ---- */
+  .field-label {
+    @apply mb-1.5 block text-sm font-bold text-mist;
+  }
+
+  .field-input {
+    @apply min-h-12 w-full rounded-2xl border border-white/15 bg-abyss/70 px-4 py-2.5 text-lg text-foam placeholder:text-mist/60;
+    @apply transition focus:border-turquoise focus:ring-2 focus:ring-turquoise/40 focus:outline-none;
+    @apply disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .field-input[aria-invalid='true'] {
+    @apply border-coral focus:border-coral focus:ring-coral/40;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm font-semibold text-coral;
+  }
+
+  /* ---- misc ---- */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold tracking-wide uppercase;
+  }
+
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12;
+  }
+
+  .link {
+    @apply font-bold text-turquoise underline-offset-4 hover:underline;
+  }
+}
+
+/* The fixed ocean backdrop sits behind every page. */
+.ocean-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(180deg, rgb(7 30 53 / 0.55) 0%, rgb(7 30 53 / 0.92) 100%),
+    url('/images/ocean-bg.png') center / cover no-repeat,
+    var(--color-abyss);
+}
+
+/* Respect users who ask for less motion: kill decorative animation and
+   transitions everywhere (Motion components honour this via MotionConfig). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
