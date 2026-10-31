@@ -1,8 +1,8 @@
 package com.fishcounter.backend.security;
 
-import com.fishcounter.backend.dto.AuthDto;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.UUID;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -15,7 +15,7 @@ import org.springframework.security.oauth2.jwt.*;
 
 @Configuration
 public class JwtService {
-  private static final long LIFETIME_SECONDS = 900;
+  public static final long LIFETIME_SECONDS = 900;
   private final String secret;
   private final String issuer;
 
@@ -47,12 +47,12 @@ public class JwtService {
     return decoder;
   }
 
-  public AuthDto.TokenResponse issue(String username) {
+  public String issue(String username) {
     Instant now = Instant.now();
-    var claims = JwtClaimsSet.builder().issuer(issuer).subject(username).issuedAt(now)
+    var claims = JwtClaimsSet.builder().issuer(issuer).subject(username).id(UUID.randomUUID().toString()).issuedAt(now)
         .expiresAt(now.plusSeconds(LIFETIME_SECONDS)).build();
     String token = jwtEncoder().encode(JwtEncoderParameters.from(
         JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
-    return new AuthDto.TokenResponse(token, "Bearer", LIFETIME_SECONDS);
+    return token;
   }
 }

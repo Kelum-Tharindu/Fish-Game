@@ -17,7 +17,7 @@ import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.web.bind.annotation.*;
-import com.fishcounter.backend.security.JwtService;
+import com.fishcounter.backend.service.RefreshTokenService;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -26,26 +26,24 @@ public class AuthController {
   private final AuthenticationManager manager;
   private final SecurityContextRepository contexts;
   private final CsrfTokenRepository csrfTokens;
-  private final JwtService jwt;
+  private final RefreshTokenService tokens;
 
   public AuthController(
       AuthService auth,
       AuthenticationManager manager,
       SecurityContextRepository contexts,
       CsrfTokenRepository csrfTokens,
-      JwtService jwt) {
+      RefreshTokenService tokens) {
     this.auth = auth;
     this.manager = manager;
     this.contexts = contexts;
     this.csrfTokens = csrfTokens;
-    this.jwt = jwt;
+    this.tokens = tokens;
   }
 
-  @PostMapping("/token")
-  public AuthDto.TokenResponse token(@Valid @RequestBody AuthDto.LoginRequest body) {
-    var authentication = manager.authenticate(
-        UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
-    return jwt.issue(authentication.getName());
+  @PostMapping("/refresh")
+  public AuthDto.TokenResponse refresh(@Valid @RequestBody AuthDto.RefreshRequest body) {
+    return tokens.refresh(body.refreshToken());
   }
 
   @PostMapping("/register")
@@ -55,20 +53,23 @@ public class AuthController {
   }
 
   @PostMapping("/login")
-  public AuthDto.UserResponse login(
+  public AuthDto.LoginResponse login(
       @Valid @RequestBody AuthDto.LoginRequest body,
       HttpServletRequest request,
       HttpServletResponse response) {
     var authentication =
         manager.authenticate(
             UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
+    var user = auth.getCurrentUser(authentication.getName());
+    var issued = tokens.issueForUser(user.id(), user.username());
     new ChangeSessionIdAuthenticationStrategy().onAuthentication(authentication, request, response);
     new CsrfAuthenticationStrategy(csrfTokens).onAuthentication(authentication, request, response);
     var context = SecurityContextHolder.createEmptyContext();
     context.setAuthentication(authentication);
     SecurityContextHolder.setContext(context);
     contexts.saveContext(context, request, response);
-    return auth.getCurrentUser(authentication.getName());
+    return new AuthDto.LoginResponse(user.id(), user.username(), user.role(), issued.accessToken(),
+        issued.refreshToken(), issued.tokenType(), issued.expiresIn(), issued.refreshExpiresIn());
   }
 
   @PostMapping("/logout")

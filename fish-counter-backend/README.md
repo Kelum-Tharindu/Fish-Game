@@ -8,7 +8,9 @@ Set `JWT_SECRET` to a unique, cryptographically random secret of at least 32 UTF
 
 ## Bearer token authentication
 
-Send username and password as JSON to `POST /api/v1/auth/token` to receive `accessToken`, `tokenType`, and `expiresIn` (900 seconds). Send `Authorization: Bearer <accessToken>` to access protected endpoints. Bearer requests do not use the session or require a CSRF token; registration and session login still use the session CSRF flow below. Tokens are signed, not encrypted. No refresh token or server-side JWT revocation is implemented: deleting a token locally or calling the session logout endpoint does not invalidate an issued JWT; it remains valid until expiry or signing-key rotation.
+Send username and password as JSON to `POST /api/v1/auth/login`, using the session CSRF flow below. The response includes user details, `accessToken`, `refreshToken`, `tokenType`, `expiresIn` (900 seconds), and `refreshExpiresIn` (604800 seconds). Send `Authorization: Bearer <accessToken>` to access protected endpoints. Bearer requests do not use the session or require a CSRF token. Access tokens are signed, not encrypted.
+
+To renew, send `POST /api/v1/auth/refresh` with JSON `{"refreshToken":"..."}` and no Authorization header. It returns a new access token and refresh token. Refresh tokens are random, stored hashed in the database, expire after seven days and are rotated on every successful refresh; using an old, invalid or expired token returns 401. Keep the returned refresh token private. Each login creates a separate refresh token. Session logout does not revoke either kind of token; an issued refresh token can still be used until it expires. Protect tokens in transit with HTTPS.
 
 ## Browser session
 

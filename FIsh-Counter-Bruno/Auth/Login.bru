@@ -25,9 +25,14 @@ body:json {
 script:post-response {
   if (res.getStatus() === 200) {
     bru.setEnvVar("csrfToken", "");
+    bru.setEnvVar("accessToken", res.getBody().accessToken);
+    bru.setEnvVar("refreshToken", res.getBody().refreshToken);
+  } else {
+    bru.setEnvVar("accessToken", "");
+    bru.setEnvVar("refreshToken", "");
   }
 }
 
 docs {
-  Run Get CSRF Token again after login; login rotates the session and invalidates the old CSRF token.
+  Saves accessToken and refreshToken. Run Get CSRF Token again after login for session-based POST requests.
 }

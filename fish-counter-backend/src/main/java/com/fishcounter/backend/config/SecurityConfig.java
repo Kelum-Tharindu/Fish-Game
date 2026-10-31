@@ -45,13 +45,13 @@ public class SecurityConfig {
   @Order(1)
   SecurityFilterChain bearerFilterChain(HttpSecurity http) throws Exception {
     return http
-        .securityMatcher(request -> request.getRequestURI().equals(request.getContextPath() + "/api/v1/auth/token")
+        .securityMatcher(request -> request.getRequestURI().equals(request.getContextPath() + "/api/v1/auth/refresh")
             || request.getHeader("Authorization") != null)
         .cors(cors -> {})
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers(HttpMethod.POST, "/api/v1/auth/token").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/v1/auth/refresh").permitAll()
             .anyRequest().authenticated())
         .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}))
         .build();

@@ -6,7 +6,7 @@ Start the backend and PostgreSQL first. Leave Bruno's cookie handling enabled so
 
 ## Sign in
 
-For JWT authentication, first register using the session steps below, then run **Auth / Get JWT Token**. This saves `accessToken` in the selected environment. Run **Auth / Current User (JWT)** to check it, or add `Authorization: Bearer {{accessToken}}` to a protected request. JWT requests do not need the CSRF header. Tokens expire after 15 minutes; run Get JWT Token again to renew one. The session logout request does not revoke a JWT.
+For JWT authentication, register and log in using the steps below. **Auth / Login** saves `accessToken` and `refreshToken` in the selected environment. Run **Auth / Current User (JWT)** to check it, or add `Authorization: Bearer {{accessToken}}` to a protected request. JWT requests do not need the CSRF header. Access tokens expire after 15 minutes. Run **Auth / Refresh Token** to replace both tokens; each refresh token is single-use and expires after seven days. Session logout does not revoke issued tokens.
 
 1. Run **Auth / Get CSRF Token**. It stores `csrfToken` in the selected environment and establishes a session cookie.
 2. For a new username, run **Auth / Register**. Registration requires the CSRF token; duplicate usernames return 409.

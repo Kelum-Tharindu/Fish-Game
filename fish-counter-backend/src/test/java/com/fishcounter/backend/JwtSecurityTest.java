@@ -1,7 +1,7 @@
 package com.fishcounter.backend;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -10,6 +10,7 @@ import com.fishcounter.backend.controller.AuthController;
 import com.fishcounter.backend.dto.AuthDto;
 import com.fishcounter.backend.security.JwtService;
 import com.fishcounter.backend.service.AuthService;
+import com.fishcounter.backend.service.RefreshTokenService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -27,7 +28,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 class JwtSecurityTest {
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
+  @Autowired JwtService jwt;
   @MockitoBean AuthService auth;
+  @MockitoBean RefreshTokenService tokens;
   @MockitoBean UserDetailsService users;
 
   @Test
@@ -35,10 +38,13 @@ class JwtSecurityTest {
     when(users.loadUserByUsername("player")).thenReturn(User.withUsername("player")
         .password(new BCryptPasswordEncoder().encode("password123")).roles("PLAYER").build());
     when(auth.getCurrentUser("player")).thenReturn(new AuthDto.UserResponse(1L, "player", "ROLE_PLAYER"));
-    var response = mvc.perform(post("/api/v1/auth/token").contentType(MediaType.APPLICATION_JSON)
+    when(tokens.issueForUser(1L, "player"))
+        .thenReturn(new AuthDto.TokenResponse(jwt.issue("player"), "refresh-one", "Bearer", 900, 604800));
+    var response = mvc.perform(post("/api/v1/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
             .content("{\"username\":\"player\",\"password\":\"password123\"}"))
         .andExpect(status().isOk()).andReturn();
     String token = json.readTree(response.getResponse().getContentAsString()).get("accessToken").asText();
+    org.junit.jupiter.api.Assertions.assertEquals("refresh-one", json.readTree(response.getResponse().getContentAsString()).get("refreshToken").asText());
     mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
         .andExpect(status().isOk()).andExpect(jsonPath("$.username").value("player"));
     String[] parts = token.split("\\.");
@@ -47,13 +53,20 @@ class JwtSecurityTest {
         .andExpect(status().isUnauthorized());
     mvc.perform(get("/api/v1/auth/me")).andExpect(status().isUnauthorized());
     mvc.perform(post("/api/v1/auth/logout")).andExpect(status().isForbidden());
+    when(tokens.refresh("refresh-one"))
+        .thenReturn(new AuthDto.TokenResponse(jwt.issue("player"), "refresh-two", "Bearer", 900, 604800));
+    mvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"refreshToken\":\"refresh-one\"}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.refreshToken").value("refresh-two"));
+    mvc.perform(post("/api/v1/auth/token").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        .content("{}")) .andExpect(status().isUnauthorized());
   }
 
   @Test
   void wrongCredentialsAreRejected() throws Exception {
     when(users.loadUserByUsername("player")).thenReturn(User.withUsername("player")
         .password(new BCryptPasswordEncoder().encode("password123")).roles("PLAYER").build());
-    mvc.perform(post("/api/v1/auth/token").contentType(MediaType.APPLICATION_JSON)
+    mvc.perform(post("/api/v1/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
             .content("{\"username\":\"player\",\"password\":\"wrong\"}"))
         .andExpect(status().isUnauthorized());
   }

@@ -100,9 +100,10 @@ class GameplayIntegrationTest {
     String name = "jwt" + UUID.randomUUID().toString().replace("-", "");
     MockHttpSession session = player(name);
     String creds = json.writeValueAsString(java.util.Map.of("username", name, "password", "password123"));
-    var tokenResponse = mvc.perform(post("/api/v1/auth/token").contentType(MediaType.APPLICATION_JSON).content(creds))
+    var tokenResponse = mvc.perform(post("/api/v1/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(creds))
         .andExpect(status().isOk()).andReturn();
     String token = body(tokenResponse).get("accessToken").asText();
+    String refreshToken = body(tokenResponse).get("refreshToken").asText();
     mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
         .andExpect(status().isOk()).andExpect(jsonPath("$.username").value(name));
     mvc.perform(post("/api/v1/game/start").header("Authorization", "Bearer " + token)
@@ -112,7 +113,16 @@ class GameplayIntegrationTest {
         .andExpect(status().isUnauthorized());
     mvc.perform(post("/api/v1/game/abandon").session(session))
         .andExpect(status().isForbidden());
-    mvc.perform(post("/api/v1/auth/token").contentType(MediaType.APPLICATION_JSON)
+    var refreshed = mvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+        .content(json.writeValueAsString(java.util.Map.of("refreshToken", refreshToken))))
+        .andExpect(status().isOk()).andReturn();
+    assertNotEquals(refreshToken, body(refreshed).get("refreshToken").asText());
+    mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + body(refreshed).get("accessToken").asText()))
+        .andExpect(status().isOk());
+    mvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+        .content(json.writeValueAsString(java.util.Map.of("refreshToken", refreshToken))))
+        .andExpect(status().isUnauthorized());
+    mvc.perform(post("/api/v1/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
         .content("{\"username\":\"" + name + "\",\"password\":\"wrong\"}"))
         .andExpect(status().isUnauthorized());
   }
