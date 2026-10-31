@@ -21,6 +21,10 @@ body:json {
   }
 }
 
+vars:pre-request {
+  roundDeadlineAt: 2026-10-31T11:00:00Z
+}
+
 docs {
   Send after the saved deadline expires. Repeating this request for the same deadline returns 409 rather than losing another life.
 }

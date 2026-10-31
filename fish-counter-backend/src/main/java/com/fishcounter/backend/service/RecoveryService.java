@@ -105,7 +105,7 @@ public class RecoveryService {
                 c.getRoundNo(),
                 Type.BANANA)
             .orElseThrow(() -> conflict("Invalid or consumed challenge"));
-    boolean correct = challenge.answer() == request.answer();
+    boolean correct = challenge.answer() == request.answerValue();
     if (correct) {
       c.setLivesLeft(1);
       c.getLevelAttempt().setLivesLeft(1);

@@ -72,6 +72,18 @@ class PuzzleClientTest {
   }
 
   @Test
+  void passesBananaImageUrlThroughWithoutRequiringBase64() {
+    String imageUrl = "https://www.sanfoh.com/uob/banana/data/tf5ee98cd2d0f07cf40ebb965d2n103.png";
+    responseContentType.set("text/html");
+    response.set("{\"question\":\"" + imageUrl + "\",\"solution\":3}");
+
+    var puzzle = new BananaApiClient(web, url).fetchPuzzle();
+
+    assertEquals(imageUrl, puzzle.image());
+    assertEquals(3, puzzle.solution());
+  }
+
+  @Test
   void passesFishImageUrlThroughWithoutFetchingIt() {
     String imageUrl = "https://www.sanfoh.com/uob/fish/data/ch_4a8b06_233011_004x001.png";
     response.set("{\"question\":\"" + imageUrl + "\",\"fish\":1,\"chest\":4}");
