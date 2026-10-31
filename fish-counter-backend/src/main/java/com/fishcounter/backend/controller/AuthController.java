@@ -17,6 +17,7 @@ import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.web.bind.annotation.*;
+import com.fishcounter.backend.security.JwtService;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -25,16 +26,26 @@ public class AuthController {
   private final AuthenticationManager manager;
   private final SecurityContextRepository contexts;
   private final CsrfTokenRepository csrfTokens;
+  private final JwtService jwt;
 
   public AuthController(
       AuthService auth,
       AuthenticationManager manager,
       SecurityContextRepository contexts,
-      CsrfTokenRepository csrfTokens) {
+      CsrfTokenRepository csrfTokens,
+      JwtService jwt) {
     this.auth = auth;
     this.manager = manager;
     this.contexts = contexts;
     this.csrfTokens = csrfTokens;
+    this.jwt = jwt;
+  }
+
+  @PostMapping("/token")
+  public AuthDto.TokenResponse token(@Valid @RequestBody AuthDto.LoginRequest body) {
+    var authentication = manager.authenticate(
+        UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
+    return jwt.issue(authentication.getName());
   }
 
   @PostMapping("/register")

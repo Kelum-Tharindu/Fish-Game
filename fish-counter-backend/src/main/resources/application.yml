@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: fish-counter-backend
   datasource:
@@ -26,6 +28,8 @@ server:
 app:
   security:
     csrf-enabled: ${CSRF_ENABLED:true}
+    jwt-secret: ${JWT_SECRET:}
+    jwt-issuer: fish-counter
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
   fish-api-url: ${FISH_API_URL:https://marcconrad.com/uob/fish/api.php}
   banana-api-url: ${BANANA_API_URL:https://marcconrad.com/uob/banana/api.php}

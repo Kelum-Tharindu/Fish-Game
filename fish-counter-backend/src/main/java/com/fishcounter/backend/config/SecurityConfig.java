@@ -1,12 +1,14 @@
 package com.fishcounter.backend.config;
 
 import java.util.List;
+import org.springframework.core.annotation.Order;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -40,6 +42,23 @@ public class SecurityConfig {
   }
 
   @Bean
+  @Order(1)
+  SecurityFilterChain bearerFilterChain(HttpSecurity http) throws Exception {
+    return http
+        .securityMatcher(request -> request.getRequestURI().equals(request.getContextPath() + "/api/v1/auth/token")
+            || request.getHeader("Authorization") != null)
+        .cors(cors -> {})
+        .csrf(csrf -> csrf.disable())
+        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers(HttpMethod.POST, "/api/v1/auth/token").permitAll()
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}))
+        .build();
+  }
+
+  @Bean
+  @Order(2)
   SecurityFilterChain securityFilterChain(
       HttpSecurity http,
       SecurityContextRepository contexts,
@@ -80,7 +99,7 @@ public class SecurityConfig {
     var config = new CorsConfiguration();
     config.setAllowedOrigins(List.of(origin));
     config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-    config.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN"));
+    config.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN", "Authorization"));
     config.setAllowCredentials(true);
     var source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/api/**", config);

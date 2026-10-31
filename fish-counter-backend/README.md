@@ -2,7 +2,13 @@
 
 Java 21, Spring Boot 3.5 and PostgreSQL are required. Set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`, then run `mvn spring-boot:run`. Flyway applies the schema migrations and Hibernate validates the result. Other configuration includes `SERVER_PORT`, `FRONTEND_ORIGIN`, `FISH_API_URL`, `BANANA_API_URL`, `HTTP_CONNECT_TIMEOUT_MS`, `HTTP_RESPONSE_TIMEOUT_MS` and `CSRF_ENABLED`. Use `SESSION_COOKIE_SECURE=true` with HTTPS; adjust `SESSION_COOKIE_SAME_SITE` for the deployed frontend origin (cross-site cookies require SameSite=None and Secure). `CSRF_ENABLED` defaults to `true` and should remain enabled for browser-based deployments.
 
-See `.env.example` for the available variables and local defaults. Copy it to `.env` and set your database credentials, then load those values into your environment or IDE run configuration before starting the application; Spring Boot does not automatically load this file.
+See `.env.example` for the available variables and local defaults. Copy it to `.env` in the backend directory and set your database credentials and JWT secret. Spring loads this file from the process working directory; run the app with `fish-counter-backend` as its working directory. Environment variables set in the OS or IDE take precedence. The `.env` file uses Java properties syntax (`KEY=value`), without `export` or shell quoting, and is ignored by Git.
+
+Set `JWT_SECRET` to a unique, cryptographically random secret of at least 32 UTF-8 bytes before starting the application. For example, generate a random value with `openssl rand -base64 32`. Keep it private and use HTTPS in deployments.
+
+## Bearer token authentication
+
+Send username and password as JSON to `POST /api/v1/auth/token` to receive `accessToken`, `tokenType`, and `expiresIn` (900 seconds). Send `Authorization: Bearer <accessToken>` to access protected endpoints. Bearer requests do not use the session or require a CSRF token; registration and session login still use the session CSRF flow below. Tokens are signed, not encrypted. No refresh token or server-side JWT revocation is implemented: deleting a token locally or calling the session logout endpoint does not invalidate an issued JWT; it remains valid until expiry or signing-key rotation.
 
 ## Browser session
 

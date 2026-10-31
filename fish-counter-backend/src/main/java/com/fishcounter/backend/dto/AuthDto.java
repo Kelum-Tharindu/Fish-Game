@@ -13,4 +13,5 @@ public final class AuthDto {
       @NotBlank @Size(max = 50) String username, @NotBlank @Size(max = 72) String password) {}
 
   public record UserResponse(Long id, String username, String role) {}
+  public record TokenResponse(String accessToken, String tokenType, long expiresIn) {}
 }

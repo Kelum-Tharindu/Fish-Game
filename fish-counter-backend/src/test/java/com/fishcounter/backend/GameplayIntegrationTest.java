@@ -96,6 +96,28 @@ class GameplayIntegrationTest {
   }
 
   @Test
+  void bearerAuthenticationAndCsrfIsolation() throws Exception {
+    String name = "jwt" + UUID.randomUUID().toString().replace("-", "");
+    MockHttpSession session = player(name);
+    String creds = json.writeValueAsString(java.util.Map.of("username", name, "password", "password123"));
+    var tokenResponse = mvc.perform(post("/api/v1/auth/token").contentType(MediaType.APPLICATION_JSON).content(creds))
+        .andExpect(status().isOk()).andReturn();
+    String token = body(tokenResponse).get("accessToken").asText();
+    mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.username").value(name));
+    mvc.perform(post("/api/v1/game/start").header("Authorization", "Bearer " + token)
+        .contentType(MediaType.APPLICATION_JSON).content("{\"difficulty\":\"EASY\"}"))
+        .andExpect(status().isOk());
+    mvc.perform(get("/api/v1/auth/me").session(session).header("Authorization", "Bearer invalid"))
+        .andExpect(status().isUnauthorized());
+    mvc.perform(post("/api/v1/game/abandon").session(session))
+        .andExpect(status().isForbidden());
+    mvc.perform(post("/api/v1/auth/token").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"username\":\"" + name + "\",\"password\":\"wrong\"}"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void gameplayRecoveryRestartResumeAndIsolation() throws Exception {
     String name = "u" + UUID.randomUUID().toString().replace("-", "");
     var a = player(name);
