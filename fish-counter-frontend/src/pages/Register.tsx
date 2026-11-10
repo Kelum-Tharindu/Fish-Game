@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { toApiError } from '../api/axios'
+import AuthLayout from '../components/AuthLayout'
 import LoadingSpinner from '../components/LoadingSpinner'
 import PasswordInput from '../components/PasswordInput'
 import { useAuth } from '../context/AuthContext'
@@ -68,98 +69,96 @@ export default function Register() {
   }
 
   return (
-    <div className="page flex justify-center">
-      <div className="card card-glow w-full max-w-md">
-        <h1 className="text-3xl">Create your account</h1>
-        <p className="mt-1 text-mist">Your progress and scores are saved to your account.</p>
+    <AuthLayout>
+      <h1 className="text-4xl">Create your account</h1>
+      <p className="mt-1 text-mist">Your progress and scores are saved to your account.</p>
 
-        {formError && (
-          <p role="alert" className="mt-4 rounded-2xl border border-coral/40 bg-coral/10 p-3 font-semibold text-coral">
-            {formError}
-          </p>
-        )}
-
-        <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-5">
-          <div>
-            <label htmlFor="username" className="field-label">
-              Username
-            </label>
-            <input
-              id="username"
-              type="text"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              aria-invalid={errors.username ? 'true' : 'false'}
-              aria-describedby={errors.username ? 'username-error' : undefined}
-              className="field-input"
-              {...register('username')}
-            />
-            {errors.username && (
-              <p id="username-error" role="alert" className="field-error">
-                {errors.username.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="password" className="field-label">
-              Password
-            </label>
-            <PasswordInput
-              id="password"
-              autoComplete="new-password"
-              aria-invalid={errors.password ? 'true' : 'false'}
-              aria-describedby="password-hint password-error"
-              {...register('password')}
-            />
-            <p id="password-hint" className="mt-1.5 text-sm text-mist">
-              At least 8 characters.
-            </p>
-            {errors.password && (
-              <p id="password-error" role="alert" className="field-error">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="confirmPassword" className="field-label">
-              Confirm password
-            </label>
-            <PasswordInput
-              id="confirmPassword"
-              autoComplete="new-password"
-              aria-invalid={errors.confirmPassword ? 'true' : 'false'}
-              aria-describedby={errors.confirmPassword ? 'confirm-error' : undefined}
-              {...register('confirmPassword')}
-            />
-            {errors.confirmPassword && (
-              <p id="confirm-error" role="alert" className="field-error">
-                {errors.confirmPassword.message}
-              </p>
-            )}
-          </div>
-
-          <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting}>
-            {isSubmitting ? (
-              <LoadingSpinner inline label="Creating account…" />
-            ) : (
-              <>
-                <UserPlus aria-hidden="true" className="size-5" />
-                Register
-              </>
-            )}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-mist">
-          Already have an account?{' '}
-          <Link to="/login" className="link">
-            Log in
-          </Link>
+      {formError && (
+        <p role="alert" className="mt-4 rounded-2xl border border-coral/40 bg-coral/10 p-3 font-semibold text-coral">
+          {formError}
         </p>
-      </div>
-    </div>
+      )}
+
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-5">
+        <div>
+          <label htmlFor="username" className="field-label">
+            Username
+          </label>
+          <input
+            id="username"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={errors.username ? 'true' : 'false'}
+            aria-describedby={errors.username ? 'username-error' : undefined}
+            className="field-input"
+            {...register('username')}
+          />
+          {errors.username && (
+            <p id="username-error" role="alert" className="field-error">
+              {errors.username.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="password" className="field-label">
+            Password
+          </label>
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            aria-invalid={errors.password ? 'true' : 'false'}
+            aria-describedby="password-hint password-error"
+            {...register('password')}
+          />
+          <p id="password-hint" className="mt-1.5 text-sm text-mist">
+            At least 8 characters.
+          </p>
+          {errors.password && (
+            <p id="password-error" role="alert" className="field-error">
+              {errors.password.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="confirmPassword" className="field-label">
+            Confirm password
+          </label>
+          <PasswordInput
+            id="confirmPassword"
+            autoComplete="new-password"
+            aria-invalid={errors.confirmPassword ? 'true' : 'false'}
+            aria-describedby={errors.confirmPassword ? 'confirm-error' : undefined}
+            {...register('confirmPassword')}
+          />
+          {errors.confirmPassword && (
+            <p id="confirm-error" role="alert" className="field-error">
+              {errors.confirmPassword.message}
+            </p>
+          )}
+        </div>
+
+        <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting}>
+          {isSubmitting ? (
+            <LoadingSpinner inline label="Creating account…" />
+          ) : (
+            <>
+              <UserPlus aria-hidden="true" className="size-5" />
+              Register
+            </>
+          )}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-mist">
+        Already have an account?{' '}
+        <Link to="/login" className="link">
+          Log in
+        </Link>
+      </p>
+    </AuthLayout>
   )
 }

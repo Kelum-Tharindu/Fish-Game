@@ -63,7 +63,7 @@ export default function AnswerForm({
           disabled={disabled}
           aria-invalid={errors.answer ? 'true' : 'false'}
           aria-describedby={errors.answer ? 'answer-error' : undefined}
-          className="field-input text-center text-3xl font-black tabular-nums"
+          className="field-input min-h-16 text-center font-display text-4xl font-bold tabular-nums"
           {...register('answer')}
         />
         {errors.answer && (

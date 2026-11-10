@@ -3,6 +3,8 @@ import { getProfile } from '../api/playerApi'
 import { useApiQuery } from '../api/useApiQuery'
 import ErrorNotice from '../components/ErrorNotice'
 import LoadingSpinner from '../components/LoadingSpinner'
+import ProgressCard from '../components/ProgressCard'
+import SceneBanner from '../components/SceneBanner'
 import { formatDateTime, formatDuration, formatPoints } from '../format'
 import { DIFFICULTIES, type AttemptStatus } from '../types'
 
@@ -46,39 +48,37 @@ export default function Profile() {
 
   return (
     <div className="page max-w-5xl">
-      <header className="flex items-center gap-4">
-        <div
-          aria-hidden="true"
-          className="grid size-16 place-items-center rounded-full bg-gradient-to-br from-turquoise to-ocean text-3xl font-black text-abyss"
-        >
-          {data.username.charAt(0).toUpperCase()}
-        </div>
-        <div>
-          <h1 className="text-3xl sm:text-4xl">{data.username}</h1>
-          <p className="text-mist">
-            <span data-testid="completed-count">{completed}</span> completed ·{' '}
-            <span data-testid="failed-count">{failed}</span> failed attempts
-          </p>
-        </div>
-      </header>
+      <SceneBanner image="/images/dashboard-banner.jpg">
+        <header className="flex items-center gap-5">
+          <div
+            aria-hidden="true"
+            className="grid size-20 shrink-0 place-items-center rounded-full border-4 border-white/20 bg-linear-to-b from-[#ffd866] to-[#f2a541] font-display text-4xl font-bold text-abyss shadow-[0_4px_0_#a8641c]"
+          >
+            {data.username.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <p className="eyebrow text-turquoise">Diver profile</p>
+            <h1 className="text-4xl sm:text-5xl">{data.username}</h1>
+            <p className="mt-1 text-mist">
+              <span data-testid="completed-count">{completed}</span> completed ·{' '}
+              <span data-testid="failed-count">{failed}</span> failed attempts
+            </p>
+          </div>
+        </header>
+      </SceneBanner>
 
       <section aria-labelledby="progress-heading" className="mt-10">
         <h2 id="progress-heading" className="text-2xl">
           Progress by difficulty
         </h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {DIFFICULTIES.map((difficulty) => {
-            const progress = data.progress.find((p) => p.difficulty === difficulty)
-            return (
-              <li key={difficulty} className="card">
-                <p className="text-sm font-extrabold tracking-wide text-mist uppercase">{difficulty}</p>
-                <p className="mt-3 text-mist">Highest level</p>
-                <p className="text-3xl font-black tabular-nums">{progress?.highestLevel ?? 0}</p>
-                <p className="mt-2 text-mist">Total score</p>
-                <p className="text-2xl font-black text-gold tabular-nums">{formatPoints(progress?.totalScore ?? 0)}</p>
-              </li>
-            )
-          })}
+          {DIFFICULTIES.map((difficulty) => (
+            <ProgressCard
+              key={difficulty}
+              difficulty={difficulty}
+              progress={data.progress.find((p) => p.difficulty === difficulty)}
+            />
+          ))}
         </ul>
       </section>
 

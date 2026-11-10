@@ -11,8 +11,10 @@ const PLAYER_LINKS = [
 ]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-xl px-3 py-2 text-base font-bold transition ${
-    isActive ? 'bg-turquoise/15 text-turquoise' : 'text-mist hover:bg-white/5 hover:text-foam'
+  `rounded-xl px-3 py-2 font-display text-base font-semibold tracking-wide transition ${
+    isActive
+      ? 'bg-turquoise/15 text-turquoise shadow-[inset_0_-2px_0_var(--color-turquoise)]'
+      : 'text-mist hover:bg-white/5 hover:text-foam'
   }`
 
 export default function Navbar() {
@@ -32,14 +34,22 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-abyss/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-abyss/75 backdrop-blur-md">
       <nav
         aria-label="Main"
         className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
       >
-        <Link to="/" onClick={closeMenu} className="flex items-center gap-3 rounded-xl">
-          <img src="/images/logo.png" alt="" className="size-10" width={40} height={40} />
-          <span className="text-xl font-black tracking-tight">Fish Counter</span>
+        <Link to="/" onClick={closeMenu} className="group flex items-center gap-3 rounded-xl">
+          <img
+            src="/images/logo.png"
+            alt=""
+            className="size-11 drop-shadow-[0_4px_10px_rgb(47_139_255_/_0.45)] transition group-hover:rotate-[-8deg]"
+            width={44}
+            height={44}
+          />
+          <span className="font-display text-2xl font-semibold tracking-tight">
+            Fish <span className="text-gold">Counter</span>
+          </span>
         </Link>
 
         {/* Desktop navigation */}

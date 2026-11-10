@@ -4,11 +4,19 @@ import { getLeaderboard } from '../api/playerApi'
 import { useApiQuery } from '../api/useApiQuery'
 import ErrorNotice from '../components/ErrorNotice'
 import LoadingSpinner from '../components/LoadingSpinner'
+import SceneBanner from '../components/SceneBanner'
 import { useAuth } from '../context/AuthContext'
 import { formatPoints } from '../format'
 import { DIFFICULTIES, type Difficulty } from '../types'
 
 const PAGE_SIZE = 10
+
+/** Row tint for the podium places. */
+const PODIUM_ROW: Record<number, string> = {
+  1: 'bg-gold/10',
+  2: 'bg-white/5',
+  3: 'bg-[#d9915a]/10',
+}
 
 const TAB_LABEL: Record<Difficulty, string> = {
   EASY: 'Easy',
@@ -52,11 +60,13 @@ export default function Leaderboard() {
 
   return (
     <div className="page max-w-4xl">
-      <h1 className="flex items-center gap-3 text-3xl sm:text-4xl">
-        <Trophy aria-hidden="true" className="size-8 text-gold" />
-        Leaderboard
-      </h1>
-      <p className="mt-2 text-lg text-mist">The best divers in each difficulty, ranked by total score.</p>
+      <SceneBanner image="/images/leaderboard-banner.jpg">
+        <h1 className="flex items-center gap-3 text-4xl sm:text-5xl">
+          <Trophy aria-hidden="true" className="size-9 text-gold" />
+          Leaderboard
+        </h1>
+        <p className="mt-2 max-w-sm text-lg text-mist">The best divers in each difficulty, ranked by total score.</p>
+      </SceneBanner>
 
       <div role="tablist" aria-label="Difficulty" className="mt-6 flex flex-wrap gap-2">
         {DIFFICULTIES.map((name, index) => {
@@ -117,9 +127,11 @@ export default function Leaderboard() {
                 return (
                   <tr
                     key={`${entry.rank}-${entry.username}`}
-                    className={`border-b border-white/5 last:border-0 ${isMe ? 'bg-turquoise/10' : ''}`}
+                    className={`border-b border-white/5 transition last:border-0 hover:bg-white/5 ${
+                      isMe ? 'bg-turquoise/10 shadow-[inset_4px_0_0_var(--color-turquoise)]' : (PODIUM_ROW[entry.rank] ?? '')
+                    }`}
                   >
-                    <td className="px-4 py-3 font-black tabular-nums">
+                    <td className="px-4 py-3 font-display text-lg font-bold tabular-nums">
                       <span className="inline-flex items-center gap-2">
                         {entry.rank}
                         <RankBadge rank={entry.rank} />
@@ -130,7 +142,7 @@ export default function Leaderboard() {
                       {isMe && <span className="badge ml-2 bg-turquoise/20 text-turquoise">You</span>}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">{entry.highestLevel}</td>
-                    <td className="px-4 py-3 text-right font-bold text-gold tabular-nums">
+                    <td className="px-4 py-3 text-right font-display text-lg font-bold text-gold tabular-nums">
                       {formatPoints(entry.totalScore)}
                     </td>
                   </tr>

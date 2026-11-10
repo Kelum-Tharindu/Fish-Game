@@ -1,42 +1,50 @@
-import { Banana, Eye, Fish, Timer } from 'lucide-react'
+import { Banana, Eye, Fish, Play, Timer } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { DIFFICULTY_THEME } from '../theme/difficulty'
+import { DIFFICULTIES } from '../types'
 
 const STEPS = [
   {
     icon: Fish,
-    title: '1. Pick your depth',
+    tone: 'from-[#5fe3cf] to-[#2fb3c9]',
+    title: 'Pick your depth',
     text: 'Choose EASY, MEDIUM, HARD or HARDEST. Deeper water means trickier questions.',
   },
   {
     icon: Eye,
-    title: '2. Look closely',
+    tone: 'from-[#8fb8ff] to-[#4f7bff]',
+    title: 'Look closely',
     text: 'Each round shows an underwater picture and a question - count the fish, add the chests, or work out the difference.',
   },
   {
     icon: Timer,
-    title: '3. Beat the clock',
+    tone: 'from-[#ffd866] to-[#f2a541]',
+    title: 'Beat the clock',
     text: 'Every round has a countdown set by the server. Answer faster and you score more.',
   },
   {
     icon: Banana,
-    title: '4. Bounce back',
+    tone: 'from-[#ff8aa3] to-[#e9587a]',
+    title: 'Bounce back',
     text: 'Lost all your lives? Solve a bonus banana puzzle to earn one back, or restart the level.',
   },
 ]
 
 export default function Home() {
   const { user } = useAuth()
+  // Signed-out players log in first; the login page then returns them to /difficulty.
+  const playTarget = user ? { to: '/difficulty' } : { to: '/login', state: { from: { pathname: '/difficulty' } } }
 
   return (
     <div className="page">
-      <section className="grid items-center gap-10 lg:grid-cols-2">
+      <section className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <motion.span
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="badge bg-turquoise/15 text-turquoise"
+            className="badge bg-gold/15 text-gold"
           >
             A counting game with a splash
           </motion.span>
@@ -44,9 +52,9 @@ export default function Home() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
-            className="mt-4 text-4xl leading-tight sm:text-6xl"
+            className="mt-4 text-5xl leading-[1.05] sm:text-7xl"
           >
-            Welcome to <span className="text-turquoise">Fish Counter</span>
+            Welcome to <span className="text-gold drop-shadow-[0_4px_0_#a8641c]">Fish Counter</span>
           </motion.h1>
           <p className="mt-5 max-w-xl text-lg text-mist sm:text-xl">
             Dive in, count what you see and race the tide. Fish Counter shows you a busy underwater scene
@@ -55,20 +63,10 @@ export default function Home() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-4">
-            {user ? (
-              <Link to="/difficulty" className="btn btn-gold btn-lg">
-                Play Now
-              </Link>
-            ) : (
-              // Sign-in first; the login page then returns the player to /difficulty.
-              <Link
-                to="/login"
-                state={{ from: { pathname: '/difficulty' } }}
-                className="btn btn-gold btn-lg"
-              >
-                Play Now
-              </Link>
-            )}
+            <Link {...playTarget} className="btn btn-gold btn-lg btn-shine">
+              <Play aria-hidden="true" className="size-5 fill-current" />
+              Play Now
+            </Link>
             {!user && (
               <>
                 <Link to="/login" className="btn btn-secondary btn-lg">
@@ -87,21 +85,62 @@ export default function Home() {
           )}
         </div>
 
-        {/* Decorative aquarium scene */}
-        <div
+        <motion.div
           aria-hidden="true"
-          className="card card-glow relative mx-auto aspect-[4/3] w-full max-w-xl overflow-hidden !p-0"
-          style={{ background: 'linear-gradient(180deg, #0b5c86 0%, #103b5c 60%, #071e35 100%)' }}
+          initial={{ opacity: 0, scale: 0.94, rotate: 1.5 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 120, damping: 16 }}
+          className="relative mx-auto w-full max-w-2xl"
         >
-          <img src="/images/game-assets/fish-orange.svg" alt="" className="absolute top-[18%] left-[12%] w-28 animate-float sm:w-36" />
-          <img src="/images/game-assets/fish-blue.svg" alt="" className="absolute top-[38%] right-[10%] w-24 animate-float [animation-delay:1.5s] sm:w-32" />
-          <img src="/images/game-assets/fish-orange.svg" alt="" className="absolute top-[8%] right-[34%] w-16 -scale-x-100 animate-float [animation-delay:3s]" />
-          <img src="/images/game-assets/coral.svg" alt="" className="absolute bottom-0 left-[6%] w-24 origin-bottom animate-sway sm:w-28" />
-          <img src="/images/game-assets/coral.svg" alt="" className="absolute right-[24%] bottom-0 w-16 origin-bottom animate-sway [animation-delay:2s]" />
-          <img src="/images/game-assets/treasure-chest.svg" alt="" className="absolute bottom-3 left-[44%] w-20 sm:w-24" />
-          <img src="/images/game-assets/starfish.svg" alt="" className="absolute right-[6%] bottom-3 w-14" />
-          <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-gold/30 to-transparent" />
-        </div>
+          <div className="absolute -inset-3 -z-10 rounded-[2.5rem] bg-linear-to-br from-ocean/40 via-violet/25 to-coral/20 blur-2xl" />
+          <img
+            src="/images/home-hero.jpg"
+            alt=""
+            width={1600}
+            height={1200}
+            fetchPriority="high"
+            className="aspect-[4/3] w-full animate-float rounded-[2rem] border-4 border-white/10 object-cover shadow-soft"
+          />
+        </motion.div>
+      </section>
+
+      <section aria-labelledby="depths" className="mt-20">
+        <h2 id="depths" className="text-3xl sm:text-4xl">
+          Four depths to master
+        </h2>
+        <p className="mt-2 text-mist">The deeper you dive, the harder the question.</p>
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {DIFFICULTIES.map((difficulty, index) => {
+            const theme = DIFFICULTY_THEME[difficulty]
+            return (
+              <motion.li
+                key={difficulty}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.06 }}
+              >
+                <Link
+                  {...playTarget}
+                  className={`group card relative block h-full overflow-hidden !p-0 transition hover:-translate-y-1 ${theme.ring}`}
+                >
+                  <img
+                    src={theme.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[2/1] w-full object-cover object-right transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="p-5">
+                    <p className={`eyebrow ${theme.accent}`}>{difficulty.toLowerCase()}</p>
+                    <h3 className="mt-1 text-xl">{theme.title}</h3>
+                    <p className="text-sm text-mist">{theme.tagline}</p>
+                  </div>
+                </Link>
+              </motion.li>
+            )
+          })}
+        </ul>
       </section>
 
       <section aria-labelledby="how-to-play" className="mt-20">
@@ -109,10 +148,22 @@ export default function Home() {
           How to play
         </h2>
         <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="card">
-              <Icon aria-hidden="true" className="size-9 text-gold" />
-              <h3 className="mt-4 text-xl">{title}</h3>
+          {STEPS.map(({ icon: Icon, tone, title, text }, index) => (
+            <li key={title} className="card relative">
+              <span
+                aria-hidden="true"
+                className="absolute top-4 right-5 font-display text-5xl font-bold text-white/5"
+              >
+                {index + 1}
+              </span>
+              <span
+                className={`grid size-14 place-items-center rounded-2xl bg-linear-to-b ${tone} text-abyss shadow-[0_4px_0_rgb(0_0_0_/_0.35)]`}
+              >
+                <Icon aria-hidden="true" className="size-7" />
+              </span>
+              <h3 className="mt-5 text-xl">
+                {index + 1}. {title}
+              </h3>
               <p className="mt-2 text-mist">{text}</p>
             </li>
           ))}

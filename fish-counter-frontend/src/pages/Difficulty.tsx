@@ -1,4 +1,4 @@
-import { Anchor, Fish, Flame, Skull, type LucideIcon } from 'lucide-react'
+import { LockOpen, Play } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toApiError } from '../api/axios'
@@ -9,52 +9,8 @@ import ErrorNotice from '../components/ErrorNotice'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useGame } from '../context/GameContext'
 import { formatPoints } from '../format'
+import { DIFFICULTY_THEME } from '../theme/difficulty'
 import { DIFFICULTIES, type Difficulty as DifficultyName } from '../types'
-
-interface Theme {
-  title: string
-  tagline: string
-  description: string
-  icon: LucideIcon
-  card: string
-  accent: string
-}
-
-// Presentation only. Which levels are playable is decided by the backend.
-const THEMES: Record<DifficultyName, Theme> = {
-  EASY: {
-    title: 'Shallow Reef',
-    tagline: 'Count the fish',
-    description: 'Calm, bright water. How many fish are swimming around?',
-    icon: Fish,
-    card: 'from-turquoise/25 to-ocean/10',
-    accent: 'text-turquoise',
-  },
-  MEDIUM: {
-    title: 'Sunken Cove',
-    tagline: 'Fish plus chests',
-    description: 'Treasure chests join the scene. Add the fish and the chests together.',
-    icon: Anchor,
-    card: 'from-gold/25 to-ocean/10',
-    accent: 'text-gold',
-  },
-  HARD: {
-    title: 'Dark Trench',
-    tagline: 'The difference',
-    description: 'Visibility drops. Work out the difference between fish and chests.',
-    icon: Flame,
-    card: 'from-coral/25 to-ocean/10',
-    accent: 'text-coral',
-  },
-  HARDEST: {
-    title: 'Abyss',
-    tagline: 'The product',
-    description: 'Only for the bold. Multiply the fish by the chests - and be quick.',
-    icon: Skull,
-    card: 'from-fuchsia-400/25 to-ocean/10',
-    accent: 'text-fuchsia-300',
-  },
-}
 
 interface Conflict {
   difficulty: DifficultyName
@@ -152,7 +108,7 @@ export default function Difficulty() {
 
       <ul className="mt-8 grid gap-6 sm:grid-cols-2">
         {DIFFICULTIES.map((difficulty) => {
-          const theme = THEMES[difficulty]
+          const theme = DIFFICULTY_THEME[difficulty]
           const Icon = theme.icon
           const unlocked = unlockedFor(difficulty)
           const progress = profile.data?.progress.find((p) => p.difficulty === difficulty)
@@ -160,64 +116,96 @@ export default function Difficulty() {
           const busy = pending !== null
 
           return (
-            <li key={difficulty} className={`card flex flex-col bg-gradient-to-br ${theme.card}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className={`text-sm font-extrabold tracking-wider uppercase ${theme.accent}`}>{difficulty}</p>
-                  <h2 className="mt-1 text-2xl">{theme.title}</h2>
-                  <p className="font-semibold text-foam">{theme.tagline}</p>
+            <li
+              key={difficulty}
+              className={`card group flex flex-col overflow-hidden !p-0 transition hover:-translate-y-1 ${theme.ring}`}
+            >
+              {/* Scene header: the picture's dark left side carries the title. */}
+              <div className="relative isolate aspect-[2/1] max-h-56 w-full overflow-hidden">
+                <img
+                  src={theme.image}
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  className="absolute inset-0 -z-10 size-full object-cover object-right transition duration-700 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-10 bg-linear-to-t from-deep via-transparent to-transparent"
+                />
+                <div className="flex h-full flex-col justify-between p-5 sm:p-6">
+                  <span className={`badge self-start backdrop-blur-sm ${theme.badge}`}>
+                    <Icon aria-hidden="true" className="size-3.5" />
+                    {difficulty}
+                  </span>
+                  <div>
+                    <h2 className="text-3xl drop-shadow-[0_2px_6px_rgb(0_0_0_/_0.6)]">{theme.title}</h2>
+                    <p className={`font-display text-lg font-semibold ${theme.accent}`}>{theme.tagline}</p>
+                  </div>
                 </div>
-                <Icon aria-hidden="true" className={`size-10 shrink-0 ${theme.accent}`} />
-              </div>
-              <p className="mt-3 text-mist">{theme.description}</p>
-
-              <div className="mt-4 min-h-12 text-sm text-mist">
-                {profile.loading ? (
-                  <LoadingSpinner inline label="Loading progress…" />
-                ) : progress ? (
-                  <p>
-                    Highest level completed: <strong className="text-foam">{progress.highestLevel}</strong> · Total
-                    score: <strong className="text-gold">{formatPoints(progress.totalScore)}</strong>
-                  </p>
-                ) : profile.data ? (
-                  <p>Not started yet - Level 1 is unlocked.</p>
-                ) : null}
               </div>
 
-              {unlocked !== null && unlocked > 1 && (
-                <div className="mt-2">
-                  <label htmlFor={`level-${difficulty}`} className="field-label">
-                    Start at level
-                  </label>
-                  <select
-                    id={`level-${difficulty}`}
-                    className="field-input"
-                    value={selectedLevel ?? unlocked}
+              <div className="flex flex-1 flex-col px-5 pb-5 sm:px-6 sm:pb-6">
+                <p className="mt-1 text-mist">{theme.description}</p>
+
+                <div className="mt-4 min-h-12 text-sm text-mist">
+                  {profile.loading ? (
+                    <LoadingSpinner inline label="Loading progress…" />
+                  ) : progress ? (
+                    <p>
+                      Highest level completed: <strong className="text-foam">{progress.highestLevel}</strong> · Total
+                      score: <strong className="text-gold">{formatPoints(progress.totalScore)}</strong>
+                    </p>
+                  ) : profile.data ? (
+                    <p className="flex items-center gap-1.5">
+                      <LockOpen aria-hidden="true" className="size-3.5" />
+                      Not started yet - Level 1 is unlocked.
+                    </p>
+                  ) : null}
+                </div>
+
+                {unlocked !== null && unlocked > 1 && (
+                  <div className="mt-2">
+                    <label htmlFor={`level-${difficulty}`} className="field-label">
+                      Start at level
+                    </label>
+                    <select
+                      id={`level-${difficulty}`}
+                      className="field-input"
+                      value={selectedLevel ?? unlocked}
+                      disabled={busy}
+                      onChange={(event) =>
+                        setChosenLevels((levels) => ({ ...levels, [difficulty]: Number(event.target.value) }))
+                      }
+                    >
+                      {Array.from({ length: unlocked }, (_, i) => unlocked - i).map((level) => (
+                        <option key={level} value={level}>
+                          Level {level}
+                          {level === unlocked ? ' (highest unlocked)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="mt-auto pt-5">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-lg w-full"
                     disabled={busy}
-                    onChange={(event) =>
-                      setChosenLevels((levels) => ({ ...levels, [difficulty]: Number(event.target.value) }))
-                    }
+                    aria-label={`Play ${difficulty}`}
+                    onClick={() => play(difficulty, selectedLevel)}
                   >
-                    {Array.from({ length: unlocked }, (_, i) => unlocked - i).map((level) => (
-                      <option key={level} value={level}>
-                        Level {level}
-                        {level === unlocked ? ' (highest unlocked)' : ''}
-                      </option>
-                    ))}
-                  </select>
+                    {pending === difficulty ? (
+                      <LoadingSpinner inline label="Starting…" />
+                    ) : (
+                      <>
+                        <Play aria-hidden="true" className="size-5 fill-current" />
+                        Play
+                      </>
+                    )}
+                  </button>
                 </div>
-              )}
-
-              <div className="mt-auto pt-5">
-                <button
-                  type="button"
-                  className="btn btn-primary btn-lg w-full"
-                  disabled={busy}
-                  aria-label={`Play ${difficulty}`}
-                  onClick={() => play(difficulty, selectedLevel)}
-                >
-                  {pending === difficulty ? <LoadingSpinner inline label="Starting…" /> : 'Play'}
-                </button>
               </div>
             </li>
           )

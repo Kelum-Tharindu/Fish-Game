@@ -6,6 +6,8 @@ import { useApiQuery } from '../api/useApiQuery'
 import AbandonDialog from '../components/AbandonDialog'
 import ErrorNotice from '../components/ErrorNotice'
 import LoadingSpinner from '../components/LoadingSpinner'
+import ProgressCard from '../components/ProgressCard'
+import SceneBanner from '../components/SceneBanner'
 import { useAuth } from '../context/AuthContext'
 import { useGame } from '../context/GameContext'
 import { formatPoints } from '../format'
@@ -27,10 +29,13 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <h1 className="text-3xl sm:text-4xl">
-        Welcome back, <span className="text-turquoise">{user?.username}</span>!
-      </h1>
-      <p className="mt-2 text-lg text-mist">Ready for another dive?</p>
+      <SceneBanner image="/images/dashboard-banner.jpg">
+        <p className="eyebrow text-turquoise">Captain's log</p>
+        <h1 className="mt-2 text-4xl sm:text-5xl">
+          Welcome back, <span className="text-gold">{user?.username}</span>!
+        </h1>
+        <p className="mt-2 max-w-md text-lg text-mist">Ready for another dive?</p>
+      </SceneBanner>
 
       {/* Play / resume */}
       <section aria-label="Game" className="mt-8 grid gap-5 lg:grid-cols-2">
@@ -45,7 +50,7 @@ export default function Dashboard() {
             onRetry={activeGame.reload}
           />
         ) : activeGame.data ? (
-          <div className="card card-glow">
+          <div className="card card-glow border-gold/30">
             <p className="badge bg-gold/20 text-gold">Game in progress</p>
             <h2 className="mt-3 text-2xl">
               {activeGame.data.difficulty} · Level {activeGame.data.currentLevel}
@@ -59,7 +64,7 @@ export default function Dashboard() {
               <p className="mt-2 font-semibold text-coral">You are out of lives - a recovery puzzle is waiting.</p>
             )}
             <div className="mt-5 flex flex-wrap gap-3">
-              <button type="button" className="btn btn-gold btn-lg" onClick={() => navigate('/game')}>
+              <button type="button" className="btn btn-gold btn-lg btn-shine" onClick={() => navigate('/game')}>
                 <RotateCcw aria-hidden="true" className="size-5" />
                 Resume Game
               </button>
@@ -71,9 +76,20 @@ export default function Dashboard() {
           </div>
         ) : null}
 
-        <div className="card">
+        <div
+          className={`card relative isolate overflow-hidden sm:py-10 ${
+            activeGame.data || activeGame.loading || activeGame.error ? '' : 'lg:col-span-2'
+          }`}
+        >
+          <img
+            src="/images/diff-easy.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 size-full object-cover object-right opacity-60"
+          />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-deep via-deep/80 to-transparent" />
           <h2 className="text-2xl">Start a new dive</h2>
-          <p className="mt-1 text-mist">Pick a difficulty and see how deep you can go.</p>
+          <p className="mt-1 max-w-xs text-mist">Pick a difficulty and see how deep you can go.</p>
           <Link to="/difficulty" className="btn btn-primary btn-lg mt-5">
             <Play aria-hidden="true" className="size-5" />
             Play Game
@@ -95,27 +111,9 @@ export default function Dashboard() {
         ) : (
           <>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {DIFFICULTIES.map((difficulty) => {
-                const progress = progressFor(difficulty)
-                return (
-                  <li key={difficulty} className="card">
-                    <p className="text-sm font-extrabold tracking-wide text-mist uppercase">{difficulty}</p>
-                    <dl className="mt-3 space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <dt className="text-mist">Highest level</dt>
-                        <dd className="text-2xl font-black tabular-nums">{progress?.highestLevel ?? 0}</dd>
-                      </div>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <dt className="text-mist">Total score</dt>
-                        <dd className="text-2xl font-black text-gold tabular-nums">
-                          {formatPoints(progress?.totalScore ?? 0)}
-                        </dd>
-                      </div>
-                    </dl>
-                    {!progress && <p className="mt-3 text-sm text-mist">Not started yet</p>}
-                  </li>
-                )
-              })}
+              {DIFFICULTIES.map((difficulty) => (
+                <ProgressCard key={difficulty} difficulty={difficulty} progress={progressFor(difficulty)} />
+              ))}
             </ul>
           </>
         )}

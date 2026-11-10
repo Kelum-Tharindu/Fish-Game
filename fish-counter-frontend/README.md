@@ -29,15 +29,20 @@ src/
   api/        axios.ts (clients, token store, refresh, error normalisation)
               authApi.ts  gameApi.ts  playerApi.ts  useApiQuery.ts (read-only page data hook)
   components/ Navbar, ProtectedRoute, GameTimer, LivesDisplay, FishPuzzle, LoadingSpinner
-              + AnswerForm, GameHud, ConfirmDialog, AbandonDialog, ErrorNotice, PasswordInput, Bubbles
+              + AnswerForm, GameHud, ConfirmDialog, AbandonDialog, ErrorNotice, PasswordInput, Bubbles,
+                AuthLayout, SceneBanner, ProgressCard (picture-based layout pieces)
   context/    AuthContext.tsx (who is signed in)   GameContext.tsx (shares the game controller)
   events/     gameEvents.ts (typed events + response->event mappers)
               gameReducer.ts (pure state transitions)
               useGameController.ts (event handlers + REST side effects)
               deadline.ts (server timestamp helpers)
   pages/      Home Login Register Dashboard Difficulty Game Recovery Result Leaderboard Profile NotFound
+  theme/      difficulty.ts (title, colours and scene picture per difficulty - presentation only)
   types/      index.ts (request/response contracts)
+public/images/  scene pictures (backdrop, hero, banners, difficulty scenes) + logo.png
 ```
+
+Puzzle pictures are never stored here: they always come from the backend (`round.image`, `puzzle.image`).
 
 ## Integrated endpoints
 

@@ -98,7 +98,7 @@ export default function Recovery() {
       >
         {status === 'solved' ? (
           <div role="status" className="flex w-full max-w-md flex-col items-center gap-3 py-4 text-center">
-            <CheckCircle2 aria-hidden="true" className="size-16 text-turquoise" />
+            <CheckCircle2 aria-hidden="true" className="size-16 animate-pop text-turquoise" />
             <h1 className="text-3xl text-turquoise">You are back in the game!</h1>
             <p className="text-lg text-mist">
               Recovery worked - you have {game?.remainingLives ?? lastResult?.remainingLives}{' '}
@@ -119,9 +119,23 @@ export default function Recovery() {
           </div>
         ) : (
           <>
+            <div className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/10">
+              <img
+                src="/images/recovery-banner.jpg"
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                className="h-36 w-full object-cover sm:h-48"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-3 left-1/2 grid size-12 -translate-x-1/2 place-items-center rounded-full bg-linear-to-b from-[#ff8aa3] to-[#e9587a] text-abyss shadow-[0_4px_0_#9c2f4c]"
+              >
+                <HeartPulse className="size-6" />
+              </span>
+            </div>
             <div className="text-center">
-              <HeartPulse aria-hidden="true" className="mx-auto size-12 text-coral" />
-              <h1 className="mt-2 text-3xl">Out of lives - but not out of the game</h1>
+              <h1 className="text-3xl sm:text-4xl">Out of lives - but not out of the game</h1>
               <p className="mt-2 max-w-xl text-mist">
                 {feedback?.kind === 'timeout' && "Time ran out on that round. "}
                 Solve this bonus puzzle to earn a life back, or restart the level from the beginning.

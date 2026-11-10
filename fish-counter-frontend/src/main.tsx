@@ -1,4 +1,5 @@
 import '@fontsource-variable/nunito'
+import '@fontsource-variable/fredoka'
 import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

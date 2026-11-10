@@ -23,7 +23,7 @@ export default function FishPuzzle({
     <figure className="flex flex-col items-center gap-5">
       {/* Remounted per image so loading/failed state never leaks between rounds. */}
       <PuzzleImage key={image} image={image} label={imageLabel} />
-      <figcaption className="text-center text-2xl font-extrabold text-foam sm:text-3xl">
+      <figcaption className="text-center font-display text-2xl font-semibold text-foam sm:text-3xl">
         {question}
       </figcaption>
     </figure>
@@ -35,7 +35,7 @@ function PuzzleImage({ image, label }: { image: string; label: string }) {
   const [attempt, setAttempt] = useState(0)
 
   return (
-    <div className="relative flex min-h-56 w-full max-w-2xl items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-abyss/70 p-2 sm:min-h-72">
+    <div className="relative flex min-h-56 w-full max-w-2xl items-center justify-center overflow-hidden rounded-3xl border-4 border-white/10 bg-abyss/80 p-2 shadow-[inset_0_0_40px_rgb(0_0_0_/_0.5),0_10px_30px_-10px_rgb(47_139_255_/_0.35)] sm:min-h-72">
       {status === 'loading' && (
         <div
           role="status"

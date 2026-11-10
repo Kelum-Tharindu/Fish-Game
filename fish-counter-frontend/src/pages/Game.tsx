@@ -220,8 +220,8 @@ function FeedbackPanel({
 
   return (
     <div role="status" className="flex w-full max-w-md flex-col items-center gap-3 py-4 text-center">
-      <view.Icon aria-hidden="true" className={`size-16 ${view.tone}`} />
-      <h2 className={`text-3xl ${view.tone}`}>{view.title}</h2>
+      <view.Icon aria-hidden="true" className={`size-16 animate-pop ${view.tone}`} />
+      <h2 className={`text-4xl ${view.tone}`}>{view.title}</h2>
       <p className="text-lg text-mist">{view.text}</p>
       <button type="button" className="btn btn-primary btn-lg mt-3 w-full" onClick={onContinue} autoFocus>
         Continue
