@@ -16,6 +16,8 @@ function renderAuthPage(
     user: null,
     notice: null,
     login: vi.fn(() => Promise.resolve(testUser)),
+    loginWithGoogle: vi.fn(() => Promise.resolve(testUser)),
+    updateUser: vi.fn(),
     register: vi.fn(() => Promise.resolve(testUser)),
     logout: vi.fn(() => Promise.resolve(true)),
     ...auth,

@@ -114,6 +114,28 @@ Response, `200 OK`:
 
 `expiresIn` and `refreshExpiresIn` are in seconds. Login also creates an authenticated session and invalidates the previous CSRF token. Fetch a fresh CSRF token after login if using session-based POST requests.
 
+### Login with Google
+
+```http
+POST /auth/google
+Content-Type: application/json
+X-CSRF-TOKEN: <csrf-token>
+```
+
+Request (the ID token that Google Identity Services returns in the browser as `credential`):
+
+```json
+{
+  "credential": "eyJhbGciOiJSUzI1NiIs..."
+}
+```
+
+Response, `200 OK`: exactly the same body as `/auth/login` (user fields, `accessToken`, `refreshToken`, ...). The session and CSRF behaviour are the same too, so use it like a normal login.
+
+The server verifies the token's signature against Google's public keys and requires the issuer, an audience equal to the server's `GOOGLE_CLIENT_ID`, a non-expired token and a verified e-mail. The first sign-in creates the player (a unique lower-case `username` derived from the Google name, e.g. `dana_diver`, plus a display name); later sign-ins find the same player by Google's account id. Existing password accounts are never linked by e-mail address. Google players have no password, so `/auth/login` can never succeed for them.
+
+Errors: `400` missing credential, `401` invalid/expired/wrong-audience token or unverified e-mail (a missing or stale CSRF token is rejected the same way as on `/auth/login`: `401`, or `403` once a session exists), `409` the same Google account signed in at the same instant (retry), `503` the server has no `GOOGLE_CLIENT_ID` configured.
+
 ### Refresh tokens
 
 ```http
@@ -156,9 +178,15 @@ Request body: none. Response, `200 OK`:
 {
   "id": 1,
   "username": "fish_player",
-  "role": "ROLE_PLAYER"
+  "role": "ROLE_PLAYER",
+  "displayName": "fish_player",
+  "email": null,
+  "avatar": null,
+  "googleAccount": false
 }
 ```
+
+`displayName` is the editable name (it equals `username` until changed). `avatar` is a `data:image/...;base64,...` URL when the player uploaded a photo, otherwise the https URL of their Google picture, otherwise `null`. `email` is only set for Google players. `googleAccount` is `true` when the player signs in with Google. `register` returns the same shape.
 
 ### Logout
 
@@ -434,6 +462,10 @@ Request body: none. Example response:
 {
   "id": 1,
   "username": "fish_player",
+  "displayName": "fish_player",
+  "email": null,
+  "avatar": null,
+  "googleAccount": false,
   "progress": [
     {
       "difficulty": "EASY",
@@ -457,6 +489,34 @@ Request body: none. Example response:
 
 `progress` and `history` can be empty. `endedAt` can be `null` while an attempt is in progress. History statuses are `IN_PROGRESS`, `COMPLETED`, and `FAILED`.
 
+### Edit the profile
+
+The login `username` is permanent (it is the token subject). A player can change their **display name** and **profile photo**; all three calls need `Authorization: Bearer <accessToken>` and return the updated user object (same shape as `/auth/me`).
+
+```http
+PUT /profile
+Content-Type: application/json
+
+{ "displayName": "Captain Fin" }
+```
+
+Control characters and repeated whitespace are collapsed; the name must not be blank and has at most 50 characters (`400` otherwise).
+
+```http
+PUT /profile/avatar
+Content-Type: multipart/form-data
+
+file=<image bytes>      (form field name: "file")
+```
+
+The photo is stored in the database (`users.avatar_data`). Limits: PNG, JPEG or WebP only (the type is detected from the file's bytes, not its name or declared type; SVG/GIF are refused), at most **256 KB**. Errors: `400` empty file, `413` too large, `415` not a PNG/JPEG/WebP image. Resize photos in the browser before uploading.
+
+```http
+DELETE /profile/avatar
+```
+
+Removes the uploaded photo; the Google picture (if any) is shown again. Response: the updated user object.
+
 ### Leaderboard
 
 ```http
@@ -475,6 +535,7 @@ Example response:
     {
       "rank": 1,
       "username": "fish_player",
+      "displayName": "fish_player",
       "highestLevel": 2,
       "totalScore": 1250
     }

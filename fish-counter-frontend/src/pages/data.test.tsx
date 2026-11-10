@@ -39,8 +39,8 @@ describe('Leaderboard page', () => {
     vi.mocked(getLeaderboard).mockResolvedValue(
       board({
         entries: [
-          { rank: 1, username: 'fish_player', highestLevel: 4, totalScore: 1250 },
-          { rank: 2, username: 'other', highestLevel: 2, totalScore: 640 },
+          { rank: 1, username: 'fish_player', displayName: 'Captain Fin', highestLevel: 4, totalScore: 1250 },
+          { rank: 2, username: 'other', displayName: 'other', highestLevel: 2, totalScore: 640 },
         ],
         totalPages: 1,
         totalEntries: 2,
@@ -50,7 +50,8 @@ describe('Leaderboard page', () => {
 
     const rows = await screen.findAllByRole('row')
     expect(rows).toHaveLength(3) // header + 2 entries
-    expect(rows[1]).toHaveTextContent('fish_player')
+    // The board shows the display name; "You" is matched on the permanent username.
+    expect(rows[1]).toHaveTextContent('Captain Fin')
     expect(rows[1]).toHaveTextContent('1,250')
     expect(rows[1]).toHaveTextContent('You')
     expect(within(screen.getByRole('navigation', { name: /leaderboard pages/i })).getByText(/page 1 of 1/i)).toBeInTheDocument()
@@ -59,7 +60,7 @@ describe('Leaderboard page', () => {
   it('switches difficulty tabs and paginates', async () => {
     const user = userEvent.setup()
     vi.mocked(getLeaderboard).mockResolvedValue(
-      board({ entries: [{ rank: 1, username: 'a', highestLevel: 1, totalScore: 10 }], totalPages: 3, totalEntries: 25 }),
+      board({ entries: [{ rank: 1, username: 'a', displayName: 'a', highestLevel: 1, totalScore: 10 }], totalPages: 3, totalEntries: 25 }),
     )
     renderApp(<Leaderboard />)
     await screen.findByText('a')
@@ -87,6 +88,10 @@ describe('Profile page', () => {
   const profile = (overrides: Partial<PlayerProfile> = {}): PlayerProfile => ({
     id: 1,
     username: 'fish_player',
+    displayName: 'fish_player',
+    email: null,
+    avatar: null,
+    googleAccount: false,
     progress: [],
     history: [],
     ...overrides,
@@ -128,6 +133,10 @@ describe('Difficulty page', () => {
     vi.mocked(getProfile).mockResolvedValue({
       id: 1,
       username: 'fish_player',
+      displayName: 'fish_player',
+      email: null,
+      avatar: null,
+      googleAccount: false,
       progress: [{ difficulty: 'EASY', highestLevel: 2, totalScore: 800 }],
       history: [],
     })
@@ -141,7 +150,16 @@ describe('Difficulty page', () => {
 
   it('offers Resume or Abandon instead of silently replacing an active game (409)', async () => {
     const user = userEvent.setup()
-    vi.mocked(getProfile).mockResolvedValue({ id: 1, username: 'fish_player', progress: [], history: [] })
+    vi.mocked(getProfile).mockResolvedValue({
+      id: 1,
+      username: 'fish_player',
+      displayName: 'fish_player',
+      email: null,
+      avatar: null,
+      googleAccount: false,
+      progress: [],
+      history: [],
+    })
     const abandonGame = vi.fn(() => Promise.resolve())
     const startGame = vi
       .fn()

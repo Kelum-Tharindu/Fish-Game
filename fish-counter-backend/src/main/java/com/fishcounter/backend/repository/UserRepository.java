@@ -16,4 +16,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
   Optional<User> findForUpdateByUsername(@Param("username") String username);
 
   boolean existsByUsername(String username);
+
+  Optional<User> findByGoogleSub(String googleSub);
 }

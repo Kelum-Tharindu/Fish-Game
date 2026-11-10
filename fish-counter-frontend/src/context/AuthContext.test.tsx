@@ -55,7 +55,7 @@ describe('AuthProvider', () => {
 
     await act(() => result.current.login({ username: 'fish_player', password: 'password123' }))
 
-    expect(result.current.user).toEqual({ id: 1, username: 'fish_player', role: 'ROLE_PLAYER' })
+    expect(result.current.user).toEqual({ id: 1, username: 'fish_player', role: 'ROLE_PLAYER', displayName: 'fish_player', email: null, avatar: null, googleAccount: false })
     expect(tokenStore.getAccessToken()).toBe('jwt-1')
     expect(tokenStore.getRefreshToken()).toBe('refresh-1')
     // The user object handed to the UI never contains tokens.
@@ -177,5 +177,68 @@ describe('ProtectedRoute', () => {
 
     expect(await screen.findByRole('heading', { name: 'Secret dashboard' })).toBeInTheDocument()
     await waitFor(() => expect(tokenStore.hasSession()).toBe(true))
+  })
+})
+
+describe('AuthProvider - Google sign-in and profile updates', () => {
+  const GOOGLE_USER = {
+    id: 7,
+    username: 'dana_diver',
+    role: 'ROLE_PLAYER',
+    displayName: 'Dana Diver',
+    email: 'dana@example.com',
+    avatar: 'https://lh3.googleusercontent.com/a/photo',
+    googleAccount: true,
+  }
+
+  it('loginWithGoogle: sends the ID token, stores the app tokens and trusts only /auth/me', async () => {
+    session.onPost('/auth/google').reply(200, { ...LOGIN_RESPONSE, id: 7, username: 'dana_diver' })
+    bearer.onGet('/auth/me').reply((config) =>
+      config.headers?.Authorization === 'Bearer jwt-1' ? [200, GOOGLE_USER] : [401],
+    )
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    await act(() => result.current.loginWithGoogle('google-id-token'))
+
+    expect(JSON.parse(session.history.post[0].data)).toEqual({ credential: 'google-id-token' })
+    expect(result.current.user).toEqual(GOOGLE_USER)
+    expect(tokenStore.getAccessToken()).toBe('jwt-1')
+    expect(tokenStore.getRefreshToken()).toBe('refresh-1')
+    // The Google ID token itself is never kept anywhere in app state.
+    expect(JSON.stringify(result.current.user)).not.toContain('google-id-token')
+  })
+
+  it('loginWithGoogle: a rejected token leaves the player signed out with no tokens', async () => {
+    session.onPost('/auth/google').reply(401, { status: 401, message: 'Invalid Google sign-in token' })
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    await expect(act(() => result.current.loginWithGoogle('forged'))).rejects.toMatchObject({ status: 401 })
+
+    expect(result.current.user).toBeNull()
+    expect(tokenStore.hasSession()).toBe(false)
+  })
+
+  it('loginWithGoogle: clears the tokens again if /auth/me does not confirm them', async () => {
+    session.onPost('/auth/google').reply(200, LOGIN_RESPONSE)
+    bearer.onGet('/auth/me').reply(500)
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    await expect(act(() => result.current.loginWithGoogle('google-id-token'))).rejects.toBeDefined()
+
+    expect(result.current.user).toBeNull()
+    expect(tokenStore.hasSession()).toBe(false)
+  })
+
+  it('updateUser: replaces the signed-in user after a profile edit', async () => {
+    session.onPost('/auth/google').reply(200, LOGIN_RESPONSE)
+    bearer.onGet('/auth/me').reply(200, GOOGLE_USER)
+    const { result } = renderHook(() => useAuth(), { wrapper })
+    await act(() => result.current.loginWithGoogle('google-id-token'))
+
+    act(() => result.current.updateUser({ ...GOOGLE_USER, displayName: 'Captain Fin', avatar: 'data:image/jpeg;base64,AAAA' }))
+
+    expect(result.current.user?.displayName).toBe('Captain Fin')
+    expect(result.current.user?.avatar).toBe('data:image/jpeg;base64,AAAA')
+    expect(result.current.user?.username).toBe('dana_diver') // the login name never changes
   })
 })

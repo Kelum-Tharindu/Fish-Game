@@ -28,7 +28,8 @@ describe('registration', () => {
 
     const user = await register({ username: 'fish_player', password: 'password123' })
 
-    expect(user).toEqual({ id: 1, username: 'fish_player', role: 'ROLE_PLAYER' })
+    // Fields an older backend omits are filled in with defaults (see userMapper).
+    expect(user).toEqual({ id: 1, username: 'fish_player', role: 'ROLE_PLAYER', displayName: 'fish_player', email: null, avatar: null, googleAccount: false })
     expect(session.history.get[0].url).toBe('/auth/csrf')
     const post = session.history.post[0]
     expect(post.url).toBe('/auth/register')

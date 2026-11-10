@@ -138,7 +138,7 @@ export default function Leaderboard() {
                       </span>
                     </td>
                     <td className="px-4 py-3 font-bold">
-                      {entry.username}
+                      {entry.displayName || entry.username}
                       {isMe && <span className="badge ml-2 bg-turquoise/20 text-turquoise">You</span>}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">{entry.highestLevel}</td>

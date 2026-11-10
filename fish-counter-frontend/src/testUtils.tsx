@@ -63,7 +63,15 @@ export function makePuzzle(overrides: Partial<RecoveryPuzzle> = {}): RecoveryPuz
   }
 }
 
-export const testUser: User = { id: 1, username: 'fish_player', role: 'ROLE_PLAYER' }
+export const testUser: User = {
+  id: 1,
+  username: 'fish_player',
+  role: 'ROLE_PLAYER',
+  displayName: 'fish_player',
+  email: null,
+  avatar: null,
+  googleAccount: false,
+}
 
 export function httpError(status: number, serverMessage?: string): ApiError {
   return new ApiError({
@@ -123,6 +131,8 @@ export function renderApp(ui: ReactElement, options: RenderOptions = {}) {
     user,
     notice: null,
     login: vi.fn(),
+    loginWithGoogle: vi.fn(),
+    updateUser: vi.fn(),
     register: vi.fn(),
     logout: vi.fn(() => Promise.resolve(true)),
     ...auth,

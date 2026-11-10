@@ -1,14 +1,18 @@
 package com.fishcounter.backend.controller;
 
 import com.fishcounter.backend.dto.AuthDto;
+import com.fishcounter.backend.security.GoogleTokenVerifier;
 import com.fishcounter.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
@@ -27,18 +31,21 @@ public class AuthController {
   private final SecurityContextRepository contexts;
   private final CsrfTokenRepository csrfTokens;
   private final RefreshTokenService tokens;
+  private final GoogleTokenVerifier google;
 
   public AuthController(
       AuthService auth,
       AuthenticationManager manager,
       SecurityContextRepository contexts,
       CsrfTokenRepository csrfTokens,
-      RefreshTokenService tokens) {
+      RefreshTokenService tokens,
+      GoogleTokenVerifier google) {
     this.auth = auth;
     this.manager = manager;
     this.contexts = contexts;
     this.csrfTokens = csrfTokens;
     this.tokens = tokens;
+    this.google = google;
   }
 
   @PostMapping("/refresh")
@@ -61,6 +68,31 @@ public class AuthController {
         manager.authenticate(
             UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
     var user = auth.getCurrentUser(authentication.getName());
+    return startSession(authentication, user, request, response);
+  }
+
+  /**
+   * Sign in with a Google ID token. Same result as {@code /login}: the CSRF-protected browser
+   * session plus an access/refresh token pair.
+   */
+  @PostMapping("/google")
+  public AuthDto.LoginResponse googleLogin(
+      @Valid @RequestBody AuthDto.GoogleLoginRequest body,
+      HttpServletRequest request,
+      HttpServletResponse response) {
+    var identity = google.verify(body.credential());
+    var user = auth.loginWithGoogle(identity);
+    var authentication =
+        UsernamePasswordAuthenticationToken.authenticated(
+            user.username(), null, List.of(new SimpleGrantedAuthority(user.role())));
+    return startSession(authentication, user, request, response);
+  }
+
+  private AuthDto.LoginResponse startSession(
+      Authentication authentication,
+      AuthDto.UserResponse user,
+      HttpServletRequest request,
+      HttpServletResponse response) {
     var issued = tokens.issueForUser(user.id(), user.username());
     new ChangeSessionIdAuthenticationStrategy().onAuthentication(authentication, request, response);
     new CsrfAuthenticationStrategy(csrfTokens).onAuthentication(authentication, request, response);

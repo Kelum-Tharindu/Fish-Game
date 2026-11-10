@@ -25,3 +25,10 @@ When recovery is required, fetch `GET /api/v1/recovery/puzzle` and submit the to
 Fish and Banana are requested as JSON, and their `question` image URLs are passed through to the client. Fish responses provide `question`, `fish` and `chest`; Banana provides `question` and `solution`. Submit recovery answers as a number (`{"challengeToken":"...","answer":3}`); for compatibility, recovery also accepts a Banana response object as `answer` and reads its `solution`. Answers are held only in a single-instance in-memory store. After a backend restart, a replacement puzzle can be fetched using the existing deadline; a restart never grants more time. The deadline starts when a puzzle is issued, including after a wrong answer or recovery.
 
 `mvn clean verify` requires a PostgreSQL database configured through the environment above. Integration tests use mocked puzzle clients; they do not require the live puzzle services.
+
+## Google sign-in, profile name and photo
+
+* Migration `V4__user_profile_and_google.sql` adds `display_name`, `email`, `google_sub`, `picture_url`, `avatar_content_type`, `avatar_data`, `avatar_updated_at` to `users` (all nullable).
+* `POST /api/v1/auth/google` takes a Google ID token; set `GOOGLE_CLIENT_ID` (see `.env.example`). Empty = the endpoint answers `503`.
+* `PUT /api/v1/profile` (display name), `PUT /api/v1/profile/avatar` (multipart, PNG/JPEG/WebP, max 256 KB, type sniffed from the bytes), `DELETE /api/v1/profile/avatar`.
+* Details and examples: `FRONTEND_API_GUIDE.md`.

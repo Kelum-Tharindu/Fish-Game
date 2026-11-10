@@ -1,6 +1,8 @@
 package com.fishcounter.backend.dto;
 
 import com.fishcounter.backend.enums.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -11,14 +13,21 @@ public final class ProgressDto {
   public record PlayerProfileResponse(
       Long id,
       String username,
+      String displayName,
+      String email,
+      String avatar,
+      boolean googleAccount,
       List<DifficultyProgressResponse> progress,
       List<LevelHistoryResponse> history) {}
+
+  /** Editable profile fields. The username is deliberately not editable (it is the token subject). */
+  public record ProfileUpdateRequest(@NotBlank @Size(max = 50) String displayName) {}
 
   public record DifficultyProgressResponse(
       Difficulty difficulty, int highestLevel, long totalScore) {}
 
   public record LeaderboardEntryResponse(
-      long rank, String username, int highestLevel, long totalScore) {}
+      long rank, String username, String displayName, int highestLevel, long totalScore) {}
 
   public record LeaderboardResponse(
       Difficulty difficulty,

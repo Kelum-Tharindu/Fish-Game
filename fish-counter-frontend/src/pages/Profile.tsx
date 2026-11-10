@@ -1,10 +1,13 @@
 import { CheckCircle2, CircleDashed, History, XCircle } from 'lucide-react'
 import { getProfile } from '../api/playerApi'
 import { useApiQuery } from '../api/useApiQuery'
+import Avatar from '../components/Avatar'
 import ErrorNotice from '../components/ErrorNotice'
 import LoadingSpinner from '../components/LoadingSpinner'
+import ProfileEditor from '../components/ProfileEditor'
 import ProgressCard from '../components/ProgressCard'
 import SceneBanner from '../components/SceneBanner'
+import { useAuth } from '../context/AuthContext'
 import { formatDateTime, formatDuration, formatPoints } from '../format'
 import { DIFFICULTIES, type AttemptStatus } from '../types'
 
@@ -25,6 +28,7 @@ function StatusBadge({ status }: { status: AttemptStatus }) {
 }
 
 export default function Profile() {
+  const { user, updateUser } = useAuth()
   const profile = useApiQuery('profile', getProfile)
   const data = profile.data
 
@@ -35,7 +39,7 @@ export default function Profile() {
       </div>
     )
   }
-  if (profile.error || !data) {
+  if (profile.error || !data || !user) {
     return (
       <div className="page mx-auto max-w-2xl">
         <ErrorNotice message={profile.error?.message ?? 'Profile unavailable.'} onRetry={profile.reload} />
@@ -50,15 +54,10 @@ export default function Profile() {
     <div className="page max-w-5xl">
       <SceneBanner image="/images/dashboard-banner.jpg">
         <header className="flex items-center gap-5">
-          <div
-            aria-hidden="true"
-            className="grid size-20 shrink-0 place-items-center rounded-full border-4 border-white/20 bg-linear-to-b from-[#ffd866] to-[#f2a541] font-display text-4xl font-bold text-abyss shadow-[0_4px_0_#a8641c]"
-          >
-            {data.username.charAt(0).toUpperCase()}
-          </div>
-          <div>
+          <Avatar src={user.avatar} name={user.displayName} className="size-20 text-4xl shadow-[0_4px_0_rgb(0_0_0_/_0.35)]" />
+          <div className="min-w-0">
             <p className="eyebrow text-turquoise">Diver profile</p>
-            <h1 className="text-4xl sm:text-5xl">{data.username}</h1>
+            <h1 className="text-4xl break-words sm:text-5xl">{user.displayName}</h1>
             <p className="mt-1 text-mist">
               <span data-testid="completed-count">{completed}</span> completed ·{' '}
               <span data-testid="failed-count">{failed}</span> failed attempts
@@ -66,6 +65,8 @@ export default function Profile() {
           </div>
         </header>
       </SceneBanner>
+
+      <ProfileEditor user={user} onUserChange={updateUser} />
 
       <section aria-labelledby="progress-heading" className="mt-10">
         <h2 id="progress-heading" className="text-2xl">

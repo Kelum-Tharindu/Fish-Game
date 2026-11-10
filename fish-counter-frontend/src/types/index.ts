@@ -21,11 +21,24 @@ export interface ApiErrorBody {
 
 /* ------------------------------------------------------------------ Auth */
 
+/** The signed-in player, as returned by /auth/me, register and the profile-edit calls. */
 export interface User {
   id: number
+  /** Permanent login name (the token subject). Never editable. */
   username: string
   role: string
+  /** Editable name shown in the UI; equals the username until changed. */
+  displayName: string
+  /** Only set for Google players. */
+  email: string | null
+  /** data: URL of the uploaded photo, else the https URL of the Google picture, else null. */
+  avatar: string | null
+  /** True when the player signs in with Google (no password). */
+  googleAccount: boolean
 }
+
+/** What the login endpoints return about the user (the full User comes from /auth/me). */
+export type LoginUser = Pick<User, 'id' | 'username' | 'role'>
 
 export interface RegisterRequest {
   username: string
@@ -53,7 +66,12 @@ export interface TokenPair {
   refreshExpiresIn: number
 }
 
-export interface LoginResponse extends User, TokenPair {}
+export interface LoginResponse extends LoginUser, TokenPair {}
+
+/** POST /auth/google: the ID token ("credential") from Google Identity Services. */
+export interface GoogleLoginRequest {
+  credential: string
+}
 
 /* ------------------------------------------------------------------ Game */
 
@@ -151,6 +169,10 @@ export interface LevelHistoryEntry {
 export interface PlayerProfile {
   id: number
   username: string
+  displayName: string
+  email: string | null
+  avatar: string | null
+  googleAccount: boolean
   progress: DifficultyProgress[]
   history: LevelHistoryEntry[]
 }
@@ -158,6 +180,7 @@ export interface PlayerProfile {
 export interface LeaderboardEntry {
   rank: number
   username: string
+  displayName: string
   highestLevel: number
   totalScore: number
 }

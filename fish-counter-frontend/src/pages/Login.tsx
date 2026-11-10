@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation, type Location } from 'react-router'
 import { z } from 'zod'
+import { googleSignInMessage } from '../api/authMessages'
 import { toApiError } from '../api/axios'
+import GoogleSignInButton from '../components/GoogleSignInButton'
 import AuthLayout from '../components/AuthLayout'
 import LoadingSpinner from '../components/LoadingSpinner'
 import PasswordInput from '../components/PasswordInput'
@@ -25,7 +27,7 @@ interface LoginLocationState {
 }
 
 export default function Login() {
-  const { user, login, notice } = useAuth()
+  const { user, login, loginWithGoogle, notice } = useAuth()
   const location = useLocation()
   const state = (location.state ?? {}) as LoginLocationState
   const [formError, setFormError] = useState<string | null>(null)
@@ -58,6 +60,15 @@ export default function Login() {
             ? 'The security check failed. Please reload the page and try again.'
             : failure.message,
       )
+    }
+  }
+
+  async function onGoogleCredential(credential: string) {
+    setFormError(null)
+    try {
+      await loginWithGoogle(credential)
+    } catch (error) {
+      setFormError(googleSignInMessage(error))
     }
   }
 
@@ -136,6 +147,8 @@ export default function Login() {
           )}
         </button>
       </form>
+
+      <GoogleSignInButton text="signin_with" onCredential={onGoogleCredential} divider />
 
       <p className="mt-6 text-center text-mist">
         New to Fish Counter?{' '}

@@ -2,6 +2,7 @@ import { LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import Avatar from './Avatar'
 
 const PLAYER_LINKS = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -65,9 +66,15 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <span className="text-sm font-semibold text-mist">
-                Signed in as <strong className="text-foam">{user.username}</strong>
-              </span>
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 rounded-xl px-1 py-1 text-sm font-semibold text-mist transition hover:bg-white/5"
+              >
+                <Avatar src={user.avatar} name={user.displayName} className="size-9 text-base" />
+                <span>
+                  Signed in as <strong className="text-foam">{user.displayName}</strong>
+                </span>
+              </Link>
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -108,8 +115,11 @@ export default function Navbar() {
           <div className="mt-3 flex flex-col gap-1">
             {user ? (
               <>
-                <p className="px-3 py-2 text-sm font-semibold text-mist">
-                  Signed in as <strong className="text-foam">{user.username}</strong>
+                <p className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-mist">
+                  <Avatar src={user.avatar} name={user.displayName} className="size-8 text-sm" />
+                  <span>
+                    Signed in as <strong className="text-foam">{user.displayName}</strong>
+                  </span>
                 </p>
                 {PLAYER_LINKS.map((link) => (
                   <NavLink key={link.to} to={link.to} className={linkClass} onClick={closeMenu}>

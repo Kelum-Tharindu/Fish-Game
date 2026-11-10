@@ -32,7 +32,7 @@ export default function Dashboard() {
       <SceneBanner image="/images/dashboard-banner.jpg">
         <p className="eyebrow text-turquoise">Captain's log</p>
         <h1 className="mt-2 text-4xl sm:text-5xl">
-          Welcome back, <span className="text-gold">{user?.username}</span>!
+          Welcome back, <span className="text-gold">{user?.displayName ?? user?.username}</span>!
         </h1>
         <p className="mt-2 max-w-md text-lg text-mist">Ready for another dive?</p>
       </SceneBanner>

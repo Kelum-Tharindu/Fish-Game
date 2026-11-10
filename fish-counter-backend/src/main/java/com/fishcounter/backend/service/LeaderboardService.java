@@ -32,7 +32,11 @@ public class LeaderboardService {
     for (var p : page)
       list.add(
           new ProgressDto.LeaderboardEntryResponse(
-              rank++, p.getUser().getUsername(), p.getHighestLevel(), p.getTotalScore()));
+              rank++,
+              p.getUser().getUsername(),
+              UserMapper.displayName(p.getUser()),
+              p.getHighestLevel(),
+              p.getTotalScore()));
     return new ProgressDto.LeaderboardResponse(
         difficulty, list, page.getNumber(), page.getTotalPages(), page.getTotalElements());
   }
@@ -63,7 +67,15 @@ public class LeaderboardService {
                         a.getStartedAt(),
                         a.getEndedAt()))
             .toList();
-    return new ProgressDto.PlayerProfileResponse(user.getId(), user.getUsername(), values, history);
+    return new ProgressDto.PlayerProfileResponse(
+        user.getId(),
+        user.getUsername(),
+        UserMapper.displayName(user),
+        user.getEmail(),
+        UserMapper.avatar(user),
+        user.getGoogleSub() != null,
+        values,
+        history);
   }
 
   @Transactional

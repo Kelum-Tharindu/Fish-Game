@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { z } from 'zod'
+import { googleSignInMessage } from '../api/authMessages'
 import { toApiError } from '../api/axios'
+import GoogleSignInButton from '../components/GoogleSignInButton'
 import AuthLayout from '../components/AuthLayout'
 import LoadingSpinner from '../components/LoadingSpinner'
 import PasswordInput from '../components/PasswordInput'
@@ -35,7 +37,7 @@ const registerSchema = z
 type RegisterValues = z.infer<typeof registerSchema>
 
 export default function Register() {
-  const { user, register: registerAccount } = useAuth()
+  const { user, register: registerAccount, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -65,6 +67,16 @@ export default function Register() {
       } else {
         setFormError(failure.message)
       }
+    }
+  }
+
+  // Google needs no separate sign-up: the first sign-in creates the account.
+  async function onGoogleCredential(credential: string) {
+    setFormError(null)
+    try {
+      await loginWithGoogle(credential)
+    } catch (error) {
+      setFormError(googleSignInMessage(error))
     }
   }
 
@@ -152,6 +164,8 @@ export default function Register() {
           )}
         </button>
       </form>
+
+      <GoogleSignInButton text="signup_with" onCredential={onGoogleCredential} divider />
 
       <p className="mt-6 text-center text-mist">
         Already have an account?{' '}

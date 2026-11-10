@@ -17,6 +17,10 @@ spring:
     enabled: true
   main:
     web-application-type: servlet
+  servlet:
+    multipart:
+      max-file-size: 512KB
+      max-request-size: 600KB
 server:
   port: ${SERVER_PORT:8080}
   servlet:
@@ -31,6 +35,9 @@ app:
     jwt-secret: ${JWT_SECRET:}
     jwt-issuer: fish-counter
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
+  google:
+    # OAuth 2.0 Web client id from Google Cloud Console. Empty = Google sign-in disabled.
+    client-id: ${GOOGLE_CLIENT_ID:}
   fish-api-url: ${FISH_API_URL:https://marcconrad.com/uob/fish/api.php}
   banana-api-url: ${BANANA_API_URL:https://marcconrad.com/uob/banana/api.php}
   http:

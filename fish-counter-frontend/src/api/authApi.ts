@@ -1,5 +1,6 @@
 import type {
   CsrfToken,
+  GoogleLoginRequest,
   LoginRequest,
   LoginResponse,
   RegisterRequest,
@@ -7,6 +8,7 @@ import type {
   User,
 } from '../types'
 import { apiClient, refreshTokens, sessionClient } from './axios'
+import { toUser } from './userMapper'
 
 /**
  * Authentication endpoints.
@@ -36,12 +38,24 @@ export async function register(request: RegisterRequest): Promise<User> {
   const { data } = await sessionClient.post<User>('/auth/register', request, {
     headers: await csrfHeaders(),
   })
-  return data
+  return toUser(data)
 }
 
 /** POST /auth/login -> user + access/refresh token pair. */
 export async function login(request: LoginRequest): Promise<LoginResponse> {
   const { data } = await sessionClient.post<LoginResponse>('/auth/login', request, {
+    headers: await csrfHeaders(),
+  })
+  return data
+}
+
+/**
+ * POST /auth/google -> same response as /auth/login.
+ * The Google ID token is only a proof of identity for this one call; the backend
+ * verifies it and answers with this app's own access/refresh tokens.
+ */
+export async function loginWithGoogle(request: GoogleLoginRequest): Promise<LoginResponse> {
+  const { data } = await sessionClient.post<LoginResponse>('/auth/google', request, {
     headers: await csrfHeaders(),
   })
   return data
@@ -55,7 +69,7 @@ export function refresh(): Promise<TokenPair> {
 /** GET /auth/me (bearer) - verifies the access token and returns the user. */
 export async function me(): Promise<User> {
   const { data } = await apiClient.get<User>('/auth/me')
-  return data
+  return toUser(data)
 }
 
 /**

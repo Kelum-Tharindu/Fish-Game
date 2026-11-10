@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fishcounter.backend.config.SecurityConfig;
 import com.fishcounter.backend.controller.AuthController;
 import com.fishcounter.backend.dto.AuthDto;
+import com.fishcounter.backend.security.GoogleTokenVerifier;
 import com.fishcounter.backend.security.JwtService;
 import com.fishcounter.backend.service.AuthService;
 import com.fishcounter.backend.service.RefreshTokenService;
@@ -32,12 +33,13 @@ class JwtSecurityTest {
   @MockitoBean AuthService auth;
   @MockitoBean RefreshTokenService tokens;
   @MockitoBean UserDetailsService users;
+  @MockitoBean GoogleTokenVerifier google;
 
   @Test
   void tokenAuthenticatesWithoutSessionAndRejectsTampering() throws Exception {
     when(users.loadUserByUsername("player")).thenReturn(User.withUsername("player")
         .password(new BCryptPasswordEncoder().encode("password123")).roles("PLAYER").build());
-    when(auth.getCurrentUser("player")).thenReturn(new AuthDto.UserResponse(1L, "player", "ROLE_PLAYER"));
+    when(auth.getCurrentUser("player")).thenReturn(new AuthDto.UserResponse(1L, "player", "ROLE_PLAYER", "player", null, null, false));
     when(tokens.issueForUser(1L, "player"))
         .thenReturn(new AuthDto.TokenResponse(jwt.issue("player"), "refresh-one", "Bearer", 900, 604800));
     var response = mvc.perform(post("/api/v1/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)

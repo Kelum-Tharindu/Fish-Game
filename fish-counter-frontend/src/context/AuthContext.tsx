@@ -10,7 +10,7 @@ import {
 } from 'react'
 import * as authApi from '../api/authApi'
 import { onAuthFailure, tokenStore } from '../api/axios'
-import type { LoginRequest, RegisterRequest, User } from '../types'
+import type { LoginRequest, LoginResponse, RegisterRequest, User } from '../types'
 
 export interface AuthContextValue {
   /** The signed-in player, or null. Tokens are never exposed to the UI. */
@@ -18,6 +18,10 @@ export interface AuthContextValue {
   /** One-line message for the login page: signed out, session expired, ... */
   notice: string | null
   login: (credentials: LoginRequest) => Promise<User>
+  /** Sign in with the ID token ("credential") returned by Google Identity Services. */
+  loginWithGoogle: (credential: string) => Promise<User>
+  /** Replace the signed-in user after a profile edit (name / photo). */
+  updateUser: (user: User) => void
   register: (request: RegisterRequest) => Promise<User>
   /** Resolves to false if the server session could not be closed (tokens are cleared regardless). */
   logout: () => Promise<boolean>
@@ -44,8 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const login = useCallback(async (credentials: LoginRequest) => {
-    const response = await authApi.login(credentials)
+  /** Shared by both login methods: store the tokens, then trust only what /auth/me says. */
+  const completeLogin = useCallback(async (response: LoginResponse) => {
     // Replace both tokens at once, then verify them against the bearer-protected
     // /auth/me. The canonical user from the server wins over the login payload.
     tokenStore.set(response)
@@ -59,6 +63,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw error
     }
   }, [])
+
+  const login = useCallback(
+    async (credentials: LoginRequest) => completeLogin(await authApi.login(credentials)),
+    [completeLogin],
+  )
+
+  const loginWithGoogle = useCallback(
+    async (credential: string) => completeLogin(await authApi.loginWithGoogle({ credential })),
+    [completeLogin],
+  )
+
+  const updateUser = useCallback((updated: User) => setUser(updated), [])
 
   const register = useCallback((request: RegisterRequest) => authApi.register(request), [])
 
@@ -85,8 +101,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, notice, login, register, logout }),
-    [user, notice, login, register, logout],
+    () => ({ user, notice, login, loginWithGoogle, updateUser, register, logout }),
+    [user, notice, login, loginWithGoogle, updateUser, register, logout],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

@@ -48,10 +48,10 @@ Puzzle pictures are never stored here: they always come from the backend (`round
 
 | Area | Endpoint |
 |---|---|
-| Auth | `GET /auth/csrf`, `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`, `POST /auth/logout` |
+| Auth | `GET /auth/csrf`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/refresh`, `GET /auth/me`, `POST /auth/logout` |
 | Game | `POST /game/start`, `GET /game/round`, `POST /game/answer`, `POST /game/timeout`, `GET /game/resume`, `POST /game/restart`, `POST /game/abandon` |
 | Recovery | `GET /recovery/puzzle`, `POST /recovery/answer` |
-| Player | `GET /profile`, `GET /leaderboard/{difficulty}?page&size` |
+| Player | `GET /profile`, `PUT /profile`, `PUT /profile/avatar`, `DELETE /profile/avatar`, `GET /leaderboard/{difficulty}?page&size` |
 
 ## Authentication flow
 
@@ -95,3 +95,13 @@ React (browser) -> JSON over REST/HTTP -> Spring Boot -> external University Fis
 4. **Event-driven:** answer correctly (`ANSWER_SUBMITTING` -> `ANSWER_SUBMITTED` -> level result), answer wrongly (`LIFE_LOST`), let the timer run out (`ROUND_TIMEOUT` -> `POST /game/timeout`), run out of lives (`RECOVERY_REQUIRED` -> recovery puzzle). Open `events/` and walk the flow.
 5. **Token refresh:** in DevTools, `const ax = await import('/src/api/axios.ts'); ax.tokenStore.set({accessToken:'x', refreshToken: ax.tokenStore.getRefreshToken()})`, then click around: exactly one `POST /auth/refresh` appears and nothing fails.
 6. **Coupling/cohesion:** show the folders and the injectable `GameApi`; run `npm test`.
+
+## Google sign-in and profile editing
+
+* **Profile:** the Profile page lets a player change their **display name** and **photo**. The login `username` is permanent (it is the token subject). Photos are cropped to a square and shrunk to 256x256 JPEG in the browser (backend limit: 256 KB, PNG/JPEG/WebP) and stored in the database (`users.avatar_data`).
+* **Google button (optional):** shown only when `VITE_GOOGLE_CLIENT_ID` is set. Setup:
+  1. Google Cloud Console -> APIs & Services -> Credentials -> *Create OAuth client ID* -> **Web application**.
+  2. Add `http://localhost:3000` under *Authorised JavaScript origins*.
+  3. Put the client id in `fish-counter-frontend/.env` as `VITE_GOOGLE_CLIENT_ID=...` **and** in `fish-counter-backend/.env` as `GOOGLE_CLIENT_ID=...` (the same value; it is public, not a secret). Restart both.
+* **Flow:** Google returns an ID token to the browser -> `POST /auth/google` -> the backend verifies it (signature, issuer, audience, expiry, verified e-mail) and answers like `/auth/login` (session + access/refresh tokens). The first sign-in creates the player; existing password accounts are never linked by e-mail.
+* An older backend without these fields still works: missing profile fields get defaults (`src/api/userMapper.ts`).
