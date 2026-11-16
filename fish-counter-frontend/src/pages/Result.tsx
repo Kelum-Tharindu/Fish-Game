@@ -5,15 +5,10 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { useGame } from '../context/GameContext'
 import { formatPoints } from '../format'
 
-/**
- * Level-complete screen. Everything shown is data the backend returned with
- * the final answer (verdict, points, completed level, next level).
- */
 export default function Result() {
   const { state, continueGame } = useGame()
   const navigate = useNavigate()
-  // Freeze what was on screen when the page opened: pressing Continue clears
-  // the game state, and the receipt must not vanish (or redirect) mid-click.
+
   const [receipt] = useState(() => ({
     completedLevel: state.completedLevel,
     feedback: state.feedback,
@@ -24,7 +19,7 @@ export default function Result() {
   if (!completedLevel) return <Navigate to="/dashboard" replace />
 
   function handleContinue() {
-    void continueGame() // ROUND_LOADING for the next level, then the Game screen loads the puzzle
+    void continueGame()                                                                           
     navigate('/game')
   }
 

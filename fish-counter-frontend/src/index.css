@@ -1,23 +1,22 @@
 @import 'tailwindcss';
 
-/* Design tokens: DARK midnight surfaces + BRIGHT neon accents. */
 @theme {
-  /* dark */
+
   --color-abyss: #050a24;
   --color-deep: #121f5c;
   --color-ocean: #2f8bff;
-  /* bright */
+
   --color-turquoise: #19f0d2;
   --color-coral: #ff5c8a;
   --color-gold: #ffd23f;
   --color-violet: #9b6bff;
   --color-sky: #5fd8ff;
-  /* text */
+
   --color-foam: #f5fbff;
   --color-mist: #b9c9f2;
 
   --font-sans: 'Nunito Variable', ui-rounded, 'Segoe UI', system-ui, sans-serif;
-  /* Rounded, playful display face for titles and big numbers. */
+
   --font-display: 'Fredoka Variable', 'Nunito Variable', ui-rounded, system-ui, sans-serif;
 
   --shadow-soft: 0 12px 32px -12px rgb(0 0 0 / 0.55);
@@ -102,7 +101,6 @@
     @apply font-display font-semibold tracking-tight;
   }
 
-  /* Page titles get a bright gradient; state colours (text-coral/...) still win. */
   h1:not([class*='text-']) {
     background: linear-gradient(90deg, var(--color-foam), var(--color-sky));
     -webkit-background-clip: text;
@@ -122,7 +120,7 @@
 }
 
 @layer components {
-  /* ---- surfaces ---- */
+
   .card {
     @apply rounded-3xl border border-white/10 bg-linear-to-br from-deep/70 to-abyss/70 p-6 shadow-soft backdrop-blur-sm;
   }
@@ -131,7 +129,6 @@
     @apply shadow-glow;
   }
 
-  /* Small dark tile for a number inside a card (scores, levels). */
   .stat-tile {
     @apply rounded-2xl border border-white/10 bg-abyss/60 p-4;
   }
@@ -140,8 +137,6 @@
     @apply text-sm font-extrabold tracking-widest uppercase;
   }
 
-  /* ---- buttons ---- */
-  /* Game-style buttons: a darker bottom edge that the button "presses" into. */
   .btn {
     @apply relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl px-5 py-2.5 font-display text-base font-semibold tracking-wide transition duration-150 select-none;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
@@ -190,7 +185,6 @@
     @apply min-h-14 px-8 text-lg;
   }
 
-  /* A light sweep across the main call-to-action. */
   .btn-shine::after {
     content: '';
     position: absolute;
@@ -201,7 +195,6 @@
     pointer-events: none;
   }
 
-  /* ---- forms ---- */
   .field-label {
     @apply mb-1.5 block text-sm font-bold text-mist;
   }
@@ -220,7 +213,6 @@
     @apply mt-1.5 text-sm font-semibold text-coral;
   }
 
-  /* ---- misc ---- */
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold tracking-wide uppercase;
   }
@@ -234,7 +226,6 @@
   }
 }
 
-/* The fixed ocean backdrop sits behind every page. */
 .ocean-backdrop {
   position: fixed;
   inset: 0;
@@ -246,8 +237,6 @@
     var(--color-abyss);
 }
 
-/* Respect users who ask for less motion: kill decorative animation and
-   transitions everywhere (Motion components honour this via MotionConfig). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

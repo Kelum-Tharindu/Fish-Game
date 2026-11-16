@@ -2,24 +2,23 @@ import { Heart } from 'lucide-react'
 import { motion } from 'motion/react'
 
 interface LivesDisplayProps {
-  /** Lives left, as reported by the server. */
+
   remaining: number
-  /** Lives lost on this level, as reported by the server. */
+
   lost: number
-  /** Increments each time the server reports a lost life; drives a one-off shake. */
+
   lossCount?: number
 }
 
 const MAX_ICONS = 10
 
-/** Purely presentational: shows what it is given and computes no game rules. */
 export default function LivesDisplay({ remaining, lost, lossCount = 0 }: LivesDisplayProps) {
   const compact = remaining + lost > MAX_ICONS
   const label = `${remaining} ${remaining === 1 ? 'life' : 'lives'} remaining`
 
   return (
     <motion.div
-      // A new key replays the shake once per lost life.
+
       key={lossCount}
       initial={lossCount > 0 ? { x: -6 } : false}
       animate={{ x: 0 }}

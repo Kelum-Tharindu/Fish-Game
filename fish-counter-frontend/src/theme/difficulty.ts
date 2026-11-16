@@ -1,23 +1,18 @@
 import { Anchor, Fish, Flame, Skull, type LucideIcon } from 'lucide-react'
 import type { Difficulty } from '../types'
 
-/**
- * Presentation for each difficulty, shared by every screen that shows one
- * (home, dashboard, difficulty picker, HUD, profile). Pure look-and-feel:
- * which levels are playable and how they score is decided by the backend.
- */
 export interface DifficultyTheme {
   title: string
   tagline: string
   description: string
   icon: LucideIcon
-  /** Scene picture (2:1, dark empty area on the left for text). */
+
   image: string
-  /** Text colour for labels and icons. */
+
   accent: string
-  /** Badge background + text colour. */
+
   badge: string
-  /** Border / ring colour for highlighted cards. */
+
   ring: string
 }
 

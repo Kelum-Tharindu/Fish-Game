@@ -33,13 +33,11 @@ afterEach(() => {
   tokenStore.clear()
 })
 
-/** Replies 200 only when the request carries the expected bearer token. */
 const requiresToken =
   (token: string) =>
   (config: { headers?: Record<string, unknown> }): [number, unknown?] =>
     config.headers?.Authorization === `Bearer ${token}` ? [200, { ok: true }] : [401]
 
-/** Awaits a request that must fail and returns the normalised error. */
 async function failureOf(request: Promise<unknown>): Promise<ApiError> {
   try {
     await request
@@ -117,7 +115,7 @@ describe('token refresh', () => {
     const results = await Promise.all([apiClient.get('/a'), apiClient.get('/b'), apiClient.get('/c')])
 
     expect(results.map((r) => r.status)).toEqual([200, 200, 200])
-    expect(refresh.history.post).toHaveLength(1) // a second use would burn the rotated token
+    expect(refresh.history.post).toHaveLength(1)                                             
   })
 
   it('does not refresh again when another request already rotated the tokens', async () => {
@@ -126,7 +124,7 @@ describe('token refresh', () => {
     api.onGet('/slow').reply(() => {
       calls += 1
       if (calls === 1) {
-        // Another request finished a refresh while this one was in flight.
+
         tokenStore.set({ accessToken: 'new-access', refreshToken: 'new-refresh' })
         return [401]
       }
@@ -140,14 +138,14 @@ describe('token refresh', () => {
 
   it('retries at most once: a second 401 ends the session instead of looping', async () => {
     tokenStore.set({ accessToken: 'old-access', refreshToken: 'old-refresh' })
-    api.onGet('/profile').reply(401) // still 401 even with a fresh token
+    api.onGet('/profile').reply(401)                                     
     refresh.onPost('/auth/refresh').reply(200, NEW_PAIR)
     const listener = vi.fn()
     const unsubscribe = onAuthFailure(listener)
 
     await expect(apiClient.get('/profile')).rejects.toMatchObject({ name: 'ApiError', status: 401 })
 
-    expect(api.history.get).toHaveLength(2) // original + exactly one retry
+    expect(api.history.get).toHaveLength(2)                                
     expect(refresh.history.post).toHaveLength(1)
     expect(listener).toHaveBeenCalledTimes(1)
     expect(tokenStore.hasSession()).toBe(false)
@@ -179,7 +177,7 @@ describe('token refresh', () => {
     await expect(apiClient.get('/profile')).rejects.toMatchObject({ kind: 'network' })
 
     expect(listener).not.toHaveBeenCalled()
-    expect(tokenStore.getRefreshToken()).toBe('old-refresh') // can try again later
+    expect(tokenStore.getRefreshToken()).toBe('old-refresh')                       
     unsubscribe()
   })
 
@@ -191,7 +189,7 @@ describe('token refresh', () => {
     await expect(apiClient.get('/profile')).rejects.toMatchObject({ status: 401 })
 
     expect(listener).toHaveBeenCalledTimes(1)
-    expect(refresh.history.post).toHaveLength(0) // nothing to exchange
+    expect(refresh.history.post).toHaveLength(0)                       
     unsubscribe()
   })
 

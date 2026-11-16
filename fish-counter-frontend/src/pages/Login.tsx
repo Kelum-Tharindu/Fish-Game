@@ -6,10 +6,10 @@ import { Link, Navigate, useLocation, type Location } from 'react-router'
 import { z } from 'zod'
 import { googleSignInMessage } from '../api/authMessages'
 import { toApiError } from '../api/axios'
-import GoogleSignInButton from '../components/GoogleSignInButton'
-import AuthLayout from '../components/AuthLayout'
-import LoadingSpinner from '../components/LoadingSpinner'
-import PasswordInput from '../components/PasswordInput'
+import GoogleSignInButton from '../components/auth/GoogleSignInButton'
+import AuthLayout from '../components/auth/AuthLayout'
+import LoadingSpinner from '../components/shared/LoadingSpinner'
+import PasswordInput from '../components/auth/PasswordInput'
 import { useAuth } from '../context/AuthContext'
 
 const loginSchema = z.object({
@@ -20,7 +20,7 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>
 
 interface LoginLocationState {
-  /** Where the player was heading before being sent to the login page. */
+
   from?: Pick<Location, 'pathname'> & Partial<Location>
   registered?: boolean
   username?: string
@@ -41,7 +41,6 @@ export default function Login() {
     defaultValues: { username: state.username ?? '', password: '' },
   })
 
-  // Signed-in players (including right after a successful login) move on.
   if (user) {
     const target = state.from ? `${state.from.pathname}${state.from.search ?? ''}` : '/dashboard'
     return <Navigate to={target} replace />

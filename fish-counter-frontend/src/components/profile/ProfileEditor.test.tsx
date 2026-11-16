@@ -1,15 +1,15 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { removeAvatar, updateProfile, uploadAvatar } from '../api/playerApi'
-import { httpError, testUser } from '../testUtils'
-import type { User } from '../types'
-import { resizeToSquareJpeg } from '../utils/imageResize'
+import { removeAvatar, updateProfile, uploadAvatar } from '../../api/playerApi'
+import { httpError, testUser } from '../../testUtils'
+import type { User } from '../../types'
+import { resizeToSquareJpeg } from '../../utils/imageResize'
 import ProfileEditor from './ProfileEditor'
 
-vi.mock('../api/playerApi')
-vi.mock('../utils/imageResize', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../utils/imageResize')>()),
+vi.mock('../../api/playerApi')
+vi.mock('../../utils/imageResize', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/imageResize')>()),
   resizeToSquareJpeg: vi.fn(),
 }))
 
@@ -64,10 +64,10 @@ describe('ProfileEditor - details', () => {
     expect(save).toBeEnabled()
     await user.click(save)
 
-    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith('Captain Fin')) // trimmed
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledWith('Captain Fin'))           
     expect(onUserChange).toHaveBeenCalledWith(updated)
     expect(await screen.findByText('Profile saved.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled() // clean again
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()               
   })
 
   it('refuses a blank name without calling the server', async () => {
@@ -124,7 +124,7 @@ describe('ProfileEditor - photo', () => {
   })
 
   it('rejects a non-image file before doing any work', async () => {
-    const user = userEvent.setup({ applyAccept: false }) // simulate "All files" in the picker
+    const user = userEvent.setup({ applyAccept: false })                                      
     const { photoInput } = setup()
 
     await user.upload(photoInput, new File(['<svg/>'], 'evil.svg', { type: 'image/svg+xml' }))

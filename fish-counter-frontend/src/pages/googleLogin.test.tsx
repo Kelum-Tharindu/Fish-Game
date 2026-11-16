@@ -7,8 +7,7 @@ import { httpError, networkError, testUser } from '../testUtils'
 import Login from './Login'
 import Register from './Register'
 
-// A stand-in for Google's own button: clicking it "picks an account".
-vi.mock('../components/GoogleSignInButton', () => ({
+vi.mock('../components/auth/GoogleSignInButton', () => ({
   default: ({ onCredential, text }: { onCredential: (credential: string) => void; text?: string }) => (
     <button type="button" onClick={() => onCredential('google-id-token')}>
       Google button ({text})

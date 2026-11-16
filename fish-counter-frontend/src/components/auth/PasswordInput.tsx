@@ -1,10 +1,6 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { useState, type ComponentProps } from 'react'
 
-/**
- * Password field with a show/hide toggle. Spreads its props onto the <input>,
- * so it works directly with react-hook-form's `register(...)` (including `ref`).
- */
 export default function PasswordInput({ className = '', ...inputProps }: ComponentProps<'input'>) {
   const [visible, setVisible] = useState(false)
 

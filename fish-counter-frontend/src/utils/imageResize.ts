@@ -1,17 +1,13 @@
-/**
- * Profile-photo preparation, done in the browser before upload: the backend
- * accepts at most 256 KB, so photos are cropped to a square and shrunk first.
- */
+
 
 export const ACCEPTED_PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
-/** The backend's hard limit for the stored photo. */
+
 export const MAX_UPLOAD_BYTES = 256 * 1024
-/** Refuse absurdly large originals before even decoding them. */
+
 const MAX_ORIGINAL_BYTES = 15 * 1024 * 1024
 const OUTPUT_SIZE = 256
 const QUALITIES = [0.88, 0.75, 0.6, 0.45]
 
-/** A human-readable problem with the chosen file, or null when it can be used. */
 export function validatePhoto(file: { type: string; size: number }): string | null {
   if (!(ACCEPTED_PHOTO_TYPES as readonly string[]).includes(file.type)) {
     return 'Please choose a PNG, JPEG or WebP image.'
@@ -25,10 +21,6 @@ function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
 }
 
-/**
- * Centre-crops to a square, scales to 256x256 and encodes as JPEG, lowering the
- * quality until the result fits the upload limit.
- */
 export async function resizeToSquareJpeg(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file)
   try {
@@ -38,7 +30,7 @@ export async function resizeToSquareJpeg(file: File): Promise<File> {
     canvas.height = OUTPUT_SIZE
     const context = canvas.getContext('2d')
     if (!context) throw new Error('Image processing is not available in this browser.')
-    // JPEG has no transparency: paint white first so transparent PNGs do not turn black.
+
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE)
     context.drawImage(

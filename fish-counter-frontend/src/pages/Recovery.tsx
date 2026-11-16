@@ -2,21 +2,15 @@ import { ArrowRight, CheckCircle2, HeartPulse, LayoutDashboard, RefreshCcw, XCir
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import AbandonDialog from '../components/AbandonDialog'
-import AnswerForm from '../components/AnswerForm'
-import ErrorNotice from '../components/ErrorNotice'
-import FishPuzzle from '../components/FishPuzzle'
-import GameHud from '../components/GameHud'
-import GameTimer from '../components/GameTimer'
-import LoadingSpinner from '../components/LoadingSpinner'
+import AbandonDialog from '../components/game/AbandonDialog'
+import AnswerForm from '../components/game/AnswerForm'
+import ErrorNotice from '../components/shared/ErrorNotice'
+import FishPuzzle from '../components/game/FishPuzzle'
+import GameHud from '../components/game/GameHud'
+import GameTimer from '../components/game/GameTimer'
+import LoadingSpinner from '../components/shared/LoadingSpinner'
 import { useGame } from '../context/GameContext'
 
-/**
- * Shown when every life is gone. The player can win one life back with a
- * bonus puzzle (GET /recovery/puzzle + POST /recovery/answer) or restart the
- * level. Each puzzle token is single-use, so a wrong answer always leads to a
- * brand-new puzzle.
- */
 export default function Recovery() {
   const {
     state,
@@ -32,7 +26,7 @@ export default function Recovery() {
   const [abandonOpen, setAbandonOpen] = useState(false)
   const [restarting, setRestarting] = useState(false)
   const [noActiveGame, setNoActiveGame] = useState(false)
-  // Set when the player abandons: skip the "restore game" request the idle state would trigger.
+
   const [leaving, setLeaving] = useState(false)
 
   const { phase, game, recovery, feedback, error, lifeLossCount } = state
@@ -62,7 +56,7 @@ export default function Recovery() {
       </div>
     )
   }
-  // Recovery is no longer required (it was won, or the level restarted): back to the game.
+
   if (phase !== 'recovery') return <Navigate to="/game" replace />
 
   const { puzzle, status, lastResult } = recovery
@@ -109,7 +103,7 @@ export default function Recovery() {
               className="btn btn-primary btn-lg mt-3 w-full"
               autoFocus
               onClick={() => {
-                completeRecovery() // RECOVERY_COMPLETED: the Game screen fetches the next puzzle
+                completeRecovery()                                                               
                 navigate('/game')
               }}
             >

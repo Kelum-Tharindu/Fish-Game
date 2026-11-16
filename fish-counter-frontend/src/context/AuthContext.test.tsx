@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { apiClient, refreshClient, sessionClient, tokenStore } from '../api/axios'
-import ProtectedRoute from '../components/ProtectedRoute'
+import ProtectedRoute from '../components/auth/ProtectedRoute'
 import Login from '../pages/Login'
 import { AuthProvider, useAuth } from './AuthContext'
 
@@ -58,7 +58,7 @@ describe('AuthProvider', () => {
     expect(result.current.user).toEqual({ id: 1, username: 'fish_player', role: 'ROLE_PLAYER', displayName: 'fish_player', email: null, avatar: null, googleAccount: false })
     expect(tokenStore.getAccessToken()).toBe('jwt-1')
     expect(tokenStore.getRefreshToken()).toBe('refresh-1')
-    // The user object handed to the UI never contains tokens.
+
     expect(JSON.stringify(result.current.user)).not.toContain('jwt-1')
   })
 
@@ -204,7 +204,7 @@ describe('AuthProvider - Google sign-in and profile updates', () => {
     expect(result.current.user).toEqual(GOOGLE_USER)
     expect(tokenStore.getAccessToken()).toBe('jwt-1')
     expect(tokenStore.getRefreshToken()).toBe('refresh-1')
-    // The Google ID token itself is never kept anywhere in app state.
+
     expect(JSON.stringify(result.current.user)).not.toContain('google-id-token')
   })
 
@@ -239,6 +239,6 @@ describe('AuthProvider - Google sign-in and profile updates', () => {
 
     expect(result.current.user?.displayName).toBe('Captain Fin')
     expect(result.current.user?.avatar).toBe('data:image/jpeg;base64,AAAA')
-    expect(result.current.user?.username).toBe('dana_diver') // the login name never changes
+    expect(result.current.user?.username).toBe('dana_diver')                                
   })
 })

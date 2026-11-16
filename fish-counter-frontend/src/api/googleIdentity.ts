@@ -1,13 +1,7 @@
-/**
- * Loads Google Identity Services (GIS) on demand. GIS shows the Google account
- * chooser and hands this app a signed ID token; the token is then sent to the
- * backend (`POST /auth/google`), which verifies it. Nothing here is trusted by
- * itself and no Google secret is involved (only the public client id).
- */
+
 
 const GIS_SRC = 'https://accounts.google.com/gsi/client'
 
-/** The small part of the GIS API this app uses. */
 export interface GoogleCredentialResponse {
   credential: string
 }
@@ -42,7 +36,6 @@ declare global {
 
 let loading: Promise<GoogleAccountsId> | null = null
 
-/** Resolves with `google.accounts.id` once the script is loaded (cached after the first call). */
 export function loadGoogleIdentity(): Promise<GoogleAccountsId> {
   const ready = window.google?.accounts.id
   if (ready) return Promise.resolve(ready)
@@ -61,7 +54,7 @@ export function loadGoogleIdentity(): Promise<GoogleAccountsId> {
     script.onerror = () => reject(new Error('Google Identity Services could not be loaded'))
     document.head.appendChild(script)
   }).catch((error: unknown) => {
-    // Allow another attempt later (e.g. after the network or an ad blocker is fixed).
+
     loading = null
     document.querySelector(`script[src="${GIS_SRC}"]`)?.remove()
     throw error

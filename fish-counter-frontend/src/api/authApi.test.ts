@@ -28,7 +28,6 @@ describe('registration', () => {
 
     const user = await register({ username: 'fish_player', password: 'password123' })
 
-    // Fields an older backend omits are filled in with defaults (see userMapper).
     expect(user).toEqual({ id: 1, username: 'fish_player', role: 'ROLE_PLAYER', displayName: 'fish_player', email: null, avatar: null, googleAccount: false })
     expect(session.history.get[0].url).toBe('/auth/csrf')
     const post = session.history.post[0]
@@ -39,7 +38,7 @@ describe('registration', () => {
   })
 
   it('uses the session cookie and never an Authorization header', async () => {
-    tokenStore.set({ accessToken: 'leftover', refreshToken: 'leftover' }) // even if tokens exist
+    tokenStore.set({ accessToken: 'leftover', refreshToken: 'leftover' })                        
     session.onPost('/auth/register').reply(201, { id: 2, username: 'x', role: 'ROLE_PLAYER' })
 
     await register({ username: 'x', password: 'password123' })
@@ -127,6 +126,6 @@ describe('current user and logout', () => {
     expect(post.headers?.['X-CSRF-TOKEN']).toBe('csrf-abc')
     expect(post.headers?.Authorization).toBeUndefined()
     expect(post.withCredentials).toBe(true)
-    expect(session.history.get).toHaveLength(1) // the fresh CSRF fetch
+    expect(session.history.get).toHaveLength(1)                        
   })
 })

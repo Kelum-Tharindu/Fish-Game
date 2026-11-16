@@ -34,7 +34,7 @@ const STEPS = [
 
 export default function Home() {
   const { user } = useAuth()
-  // Signed-out players log in first; the login page then returns them to /difficulty.
+
   const playTarget = user ? { to: '/difficulty' } : { to: '/login', state: { from: { pathname: '/difficulty' } } }
 
   return (

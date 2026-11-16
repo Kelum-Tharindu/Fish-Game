@@ -1,8 +1,8 @@
 import { LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
-import { useAuth } from '../context/AuthContext'
-import Avatar from './Avatar'
+import { useAuth } from '../../context/AuthContext'
+import Avatar from '../shared/Avatar'
 
 const PLAYER_LINKS = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -28,7 +28,7 @@ export default function Navbar() {
 
   async function handleLogout() {
     setSigningOut(true)
-    await logout() // clears tokens + user; the login page shows the outcome notice
+    await logout()                                                                 
     setSigningOut(false)
     setMenuOpen(false)
     navigate('/login', { replace: true })
@@ -53,7 +53,6 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop navigation */}
         <div className="hidden items-center gap-1 md:flex">
           {user &&
             PLAYER_LINKS.map((link) => (
@@ -97,7 +96,6 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu toggle */}
         <button
           type="button"
           className="btn btn-secondary size-11 px-0 md:hidden"

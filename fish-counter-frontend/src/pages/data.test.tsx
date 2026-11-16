@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getLeaderboard, getProfile } from '../api/playerApi'
-import Navbar from '../components/Navbar'
+import Navbar from '../components/layout/Navbar'
 import { httpError, makeFakeApi, makeGame, renderApp, testUser } from '../testUtils'
 import type { LeaderboardPage, PlayerProfile } from '../types'
 import Difficulty from './Difficulty'
@@ -49,8 +49,8 @@ describe('Leaderboard page', () => {
     renderApp(<Leaderboard />)
 
     const rows = await screen.findAllByRole('row')
-    expect(rows).toHaveLength(3) // header + 2 entries
-    // The board shows the display name; "You" is matched on the permanent username.
+    expect(rows).toHaveLength(3)                      
+
     expect(rows[1]).toHaveTextContent('Captain Fin')
     expect(rows[1]).toHaveTextContent('1,250')
     expect(rows[1]).toHaveTextContent('You')
@@ -69,7 +69,7 @@ describe('Leaderboard page', () => {
     await waitFor(() => expect(getLeaderboard).toHaveBeenLastCalledWith('EASY', 1, 10))
 
     await user.click(screen.getByRole('tab', { name: 'Hard' }))
-    await waitFor(() => expect(getLeaderboard).toHaveBeenLastCalledWith('HARD', 0, 10)) // back to page 1
+    await waitFor(() => expect(getLeaderboard).toHaveBeenLastCalledWith('HARD', 0, 10))                  
     expect(screen.getByRole('tab', { name: 'Hard' })).toHaveAttribute('aria-selected', 'true')
   })
 
@@ -104,7 +104,7 @@ describe('Profile page', () => {
     expect(await screen.findByRole('heading', { name: 'fish_player' })).toBeInTheDocument()
     expect(screen.getByText(/no games played yet/i)).toBeInTheDocument()
     expect(screen.getByTestId('completed-count')).toHaveTextContent('0')
-    expect(screen.getAllByText('Highest level')).toHaveLength(4) // all four difficulties, zeroed
+    expect(screen.getAllByText('Highest level')).toHaveLength(4)                                 
   })
 
   it('lists history, counts attempts and tolerates a null endedAt', async () => {
@@ -144,8 +144,8 @@ describe('Difficulty page', () => {
 
     const select = await screen.findByLabelText('Start at level')
     const options = Array.from((select as HTMLSelectElement).options).map((o) => o.value)
-    expect(options).toEqual(['3', '2', '1']) // highest completed + 1, never beyond
-    expect(screen.getAllByText(/not started yet/i).length).toBe(3) // other difficulties: only level 1
+    expect(options).toEqual(['3', '2', '1'])                                       
+    expect(screen.getAllByText(/not started yet/i).length).toBe(3)                                    
   })
 
   it('offers Resume or Abandon instead of silently replacing an active game (409)', async () => {

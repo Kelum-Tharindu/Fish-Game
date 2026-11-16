@@ -58,7 +58,7 @@ describe('game endpoints', () => {
   })
 
   it('POST /game/timeout echoes the deadline string unchanged', async () => {
-    const deadline = '2026-11-01T12:00:30.123456Z' // microseconds must survive untouched
+    const deadline = '2026-11-01T12:00:30.123456Z'                                       
     await timeoutRound(deadline)
     const request = lastRequest('post')
     expect(request.url).toBe('/game/timeout')
@@ -116,7 +116,7 @@ describe('player endpoints', () => {
 
 describe('error status handling', () => {
   it.each([400, 401, 403, 404, 409, 502])('rejects with an ApiError carrying status %i', async (status) => {
-    tokenStore.clear() // keep 401 from triggering a refresh in this table test
+    tokenStore.clear()                                                         
     mock.reset()
     mock.onGet('/game/round').reply(status, { status, message: `msg ${status}` })
 

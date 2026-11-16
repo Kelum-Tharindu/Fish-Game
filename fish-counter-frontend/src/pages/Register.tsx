@@ -6,16 +6,14 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { googleSignInMessage } from '../api/authMessages'
 import { toApiError } from '../api/axios'
-import GoogleSignInButton from '../components/GoogleSignInButton'
-import AuthLayout from '../components/AuthLayout'
-import LoadingSpinner from '../components/LoadingSpinner'
-import PasswordInput from '../components/PasswordInput'
+import GoogleSignInButton from '../components/auth/GoogleSignInButton'
+import AuthLayout from '../components/auth/AuthLayout'
+import LoadingSpinner from '../components/shared/LoadingSpinner'
+import PasswordInput from '../components/auth/PasswordInput'
 import { useAuth } from '../context/AuthContext'
 
 const utf8Bytes = (value: string) => new TextEncoder().encode(value).length
 
-// Mirrors the backend's validation (RegisterRequest) so players get instant feedback.
-// The server remains the authority and re-validates everything.
 const registerSchema = z
   .object({
     username: z
@@ -56,9 +54,9 @@ export default function Register() {
   async function onSubmit({ username, password }: RegisterValues) {
     setFormError(null)
     try {
-      // confirmPassword is a UI-only field and is deliberately not sent.
+
       await registerAccount({ username, password })
-      // Registration does not log the player in: continue to the login page.
+
       navigate('/login', { replace: true, state: { registered: true, username } })
     } catch (error) {
       const failure = toApiError(error)
@@ -70,7 +68,6 @@ export default function Register() {
     }
   }
 
-  // Google needs no separate sign-up: the first sign-in creates the account.
   async function onGoogleCredential(credential: string) {
     setFormError(null)
     try {

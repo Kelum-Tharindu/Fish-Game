@@ -10,7 +10,7 @@ import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {/* reducedMotion="user" makes every Motion animation honour prefers-reduced-motion. */}
+
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <AuthProvider>

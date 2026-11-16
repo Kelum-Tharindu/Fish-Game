@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { getProfile } from '../api/playerApi'
 import { useApiQuery } from '../api/useApiQuery'
-import AbandonDialog from '../components/AbandonDialog'
-import ErrorNotice from '../components/ErrorNotice'
-import LoadingSpinner from '../components/LoadingSpinner'
-import ProgressCard from '../components/ProgressCard'
-import SceneBanner from '../components/SceneBanner'
+import AbandonDialog from '../components/game/AbandonDialog'
+import ErrorNotice from '../components/shared/ErrorNotice'
+import LoadingSpinner from '../components/shared/LoadingSpinner'
+import ProgressCard from '../components/profile/ProgressCard'
+import SceneBanner from '../components/layout/SceneBanner'
 import { useAuth } from '../context/AuthContext'
 import { useGame } from '../context/GameContext'
 import { formatPoints } from '../format'
@@ -20,8 +20,7 @@ export default function Dashboard() {
   const [abandonOpen, setAbandonOpen] = useState(false)
 
   const profile = useApiQuery('profile', getProfile)
-  // Asks the server whether a game is in progress (404 -> null). Note that
-  // /game/resume also applies a round timeout that has already expired.
+
   const activeGame = useApiQuery<GameState | null>('active-game', () => resumeGame({ quiet: true }))
 
   const progressFor = (difficulty: DifficultyProgress['difficulty']) =>
@@ -37,7 +36,6 @@ export default function Dashboard() {
         <p className="mt-2 max-w-md text-lg text-mist">Ready for another dive?</p>
       </SceneBanner>
 
-      {/* Play / resume */}
       <section aria-label="Game" className="mt-8 grid gap-5 lg:grid-cols-2">
         {activeGame.loading ? (
           <div className="card">
@@ -97,7 +95,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Progress */}
       <section aria-labelledby="progress-heading" className="mt-12">
         <h2 id="progress-heading" className="text-2xl">
           Your progress

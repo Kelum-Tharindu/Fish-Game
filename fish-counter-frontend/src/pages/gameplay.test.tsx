@@ -20,7 +20,6 @@ import Game from './Game'
 import Recovery from './Recovery'
 import Result from './Result'
 
-// The Dashboard also loads the player's progress; keep it off the network.
 vi.mock('../api/playerApi', () => ({
   getProfile: vi.fn(() => Promise.resolve({ id: 1, username: 'fish_player', progress: [], history: [] })),
   getLeaderboard: vi.fn(),
@@ -60,7 +59,7 @@ describe('Game screen - loading and display', () => {
     await waitForPuzzle()
 
     expect(api.resumeGame).toHaveBeenCalledTimes(1)
-    expect(api.getRound).toHaveBeenCalledTimes(1) // Strict-mode safe: one request per round
+    expect(api.getRound).toHaveBeenCalledTimes(1)                                           
     expect(screen.getByText('How many fish are there?')).toBeInTheDocument()
     expect(screen.getByText('EASY')).toBeInTheDocument()
     expect(screen.getByText(/level 2/i)).toBeInTheDocument()
@@ -114,7 +113,7 @@ describe('Game screen - answering', () => {
     expect(submitAnswer).toHaveBeenCalledWith({ challengeToken: 'token-1', answer: 4 })
     expect(await screen.findByRole('heading', { name: 'Correct!' })).toBeInTheDocument()
     expect(screen.getByText(/you earned 150\.5 points/i)).toBeInTheDocument()
-    expect(screen.getByTestId('hud-score')).toHaveTextContent('150.5 pts') // from the server state
+    expect(screen.getByTestId('hud-score')).toHaveTextContent('150.5 pts')                         
     expect(screen.getByText(/round 2\/2/i)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /continue/i }))
@@ -136,7 +135,7 @@ describe('Game screen - answering', () => {
     const checking = await screen.findByRole('button', { name: /checking/i })
     expect(checking).toBeDisabled()
     expect(input).toBeDisabled()
-    await user.click(checking) // a second click while pending does nothing
+    await user.click(checking)                                             
     expect(submitAnswer).toHaveBeenCalledTimes(1)
 
     await act(async () => pending.resolve(makeAnswer()))
@@ -224,8 +223,8 @@ describe('Game screen - answering', () => {
     const submitAnswer = vi.fn(() => Promise.reject(networkError()))
     const resumeGame = vi
       .fn()
-      .mockResolvedValueOnce(makeGame()) // initial restore
-      .mockResolvedValue(unchanged) // reconciliation after the failure
+      .mockResolvedValueOnce(makeGame())                   
+      .mockResolvedValue(unchanged)                                    
     renderGame({ submitAnswer, resumeGame })
 
     await user.type(await waitForPuzzle(), '4{Enter}')
@@ -289,7 +288,7 @@ describe('Game screen - exit and abandon', () => {
 
     await user.click(within(menu).getByRole('button', { name: /abandon game/i }))
     const confirm = screen.getByRole('dialog', { name: /abandon this game/i })
-    expect(abandonGame).not.toHaveBeenCalled() // nothing is sent before confirming
+    expect(abandonGame).not.toHaveBeenCalled()                                     
 
     await user.click(within(confirm).getByRole('button', { name: /^abandon game$/i }))
 
@@ -359,7 +358,7 @@ describe('Recovery screen', () => {
     expect(submitRecoveryAnswer).toHaveBeenCalledWith({ challengeToken: 'recovery-1', answer: 7 })
     expect(await screen.findByRole('heading', { name: /back in the game/i })).toBeInTheDocument()
     expect(screen.getByText(/you have 1 life again/i)).toBeInTheDocument()
-    expect(api.resumeGame).toHaveBeenCalledTimes(2) // initial restore + post-recovery synchronisation
+    expect(api.resumeGame).toHaveBeenCalledTimes(2)                                                   
   })
 
   it('after solving, Continue returns to the game and loads a fresh round', async () => {
@@ -394,7 +393,7 @@ describe('Recovery screen', () => {
 
     expect(await screen.findByText(/not quite - here is a fresh puzzle/i)).toBeInTheDocument()
     await waitFor(() => expect(getRecoveryPuzzle).toHaveBeenCalledTimes(2))
-    expect(screen.getByRole('heading', { name: /out of lives/i })).toBeInTheDocument() // still on the recovery screen
+    expect(screen.getByRole('heading', { name: /out of lives/i })).toBeInTheDocument()                                
 
     await user.type(await screen.findByLabelText('Your answer'), '2{Enter}')
     expect(submitRecoveryAnswer).toHaveBeenLastCalledWith({ challengeToken: 'recovery-2', answer: 2 })

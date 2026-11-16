@@ -1,9 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadGoogleIdentity } from '../api/googleIdentity'
+import { loadGoogleIdentity } from '../../api/googleIdentity'
 import GoogleSignInButton from './GoogleSignInButton'
 
-vi.mock('../api/googleIdentity')
+vi.mock('../../api/googleIdentity')
 
 function fakeGoogle() {
   const api = {

@@ -2,16 +2,15 @@ import { ChevronLeft, ChevronRight, Crown, Medal, Trophy } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { getLeaderboard } from '../api/playerApi'
 import { useApiQuery } from '../api/useApiQuery'
-import ErrorNotice from '../components/ErrorNotice'
-import LoadingSpinner from '../components/LoadingSpinner'
-import SceneBanner from '../components/SceneBanner'
+import ErrorNotice from '../components/shared/ErrorNotice'
+import LoadingSpinner from '../components/shared/LoadingSpinner'
+import SceneBanner from '../components/layout/SceneBanner'
 import { useAuth } from '../context/AuthContext'
 import { formatPoints } from '../format'
 import { DIFFICULTIES, type Difficulty } from '../types'
 
 const PAGE_SIZE = 10
 
-/** Row tint for the podium places. */
 const PODIUM_ROW: Record<number, string> = {
   1: 'bg-gold/10',
   2: 'bg-white/5',
@@ -46,7 +45,6 @@ export default function Leaderboard() {
     setPage(0)
   }
 
-  // Roving arrow-key navigation between tabs, as expected for role="tablist".
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (step === 0) return

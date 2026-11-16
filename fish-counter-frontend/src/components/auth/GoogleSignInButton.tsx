@@ -1,24 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { loadGoogleIdentity } from '../api/googleIdentity'
+import { loadGoogleIdentity } from '../../api/googleIdentity'
 
 interface GoogleSignInButtonProps {
-  /** Called with the Google ID token after the player picks an account. */
+
   onCredential: (credential: string) => void
-  /** Wording of Google's own button. */
+
   text?: 'signin_with' | 'signup_with' | 'continue_with'
-  /** OAuth client id; defaults to VITE_GOOGLE_CLIENT_ID. Empty = feature off. */
+
   clientId?: string
-  /** Draw an "or" divider above the button (only when Google sign-in is enabled). */
+
   divider?: boolean
 }
 
 const DEFAULT_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '').trim()
 
-/**
- * Google's official sign-in button. It renders nothing when no client id is
- * configured (in development a short hint explains how to enable it), so the
- * login and register forms keep working without Google.
- */
 export default function GoogleSignInButton({
   onCredential,
   text = 'continue_with',
@@ -26,7 +21,7 @@ export default function GoogleSignInButton({
   divider = false,
 }: GoogleSignInButtonProps) {
   const container = useRef<HTMLDivElement>(null)
-  // Always call the latest handler without re-initialising Google's button.
+
   const handler = useRef(onCredential)
   const [failed, setFailed] = useState(false)
 
@@ -59,7 +54,7 @@ export default function GoogleSignInButton({
           shape: 'pill',
           text,
           logo_alignment: 'left',
-          // GIS draws a fixed-pixel button: fit the form column (its maximum is 400).
+
           width: Math.min(400, Math.max(200, Math.round(target.clientWidth || 320))),
         })
       },

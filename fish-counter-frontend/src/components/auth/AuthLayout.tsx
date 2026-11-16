@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react'
 
-/**
- * Frame for the login and register forms: a picture panel on wide screens,
- * the form alone on phones.
- */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="page flex justify-center">

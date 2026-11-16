@@ -2,18 +2,13 @@ import { ImageOff, RotateCw } from 'lucide-react'
 import { useState } from 'react'
 
 interface FishPuzzleProps {
-  /** HTTP URL or `data:` URI supplied by the backend. */
+
   image: string
   question: string
-  /** Accessible description of the picture (the answer itself is never exposed). */
+
   imageLabel?: string
 }
 
-/**
- * Shows the puzzle picture and its question. Handles the three image states
- * (loading skeleton, loaded, failed with a reload action) and nothing else:
- * it owns no game state and makes no requests.
- */
 export default function FishPuzzle({
   image,
   question,
@@ -21,7 +16,7 @@ export default function FishPuzzle({
 }: FishPuzzleProps) {
   return (
     <figure className="flex flex-col items-center gap-5">
-      {/* Remounted per image so loading/failed state never leaks between rounds. */}
+
       <PuzzleImage key={image} image={image} label={imageLabel} />
       <figcaption className="text-center font-display text-2xl font-semibold text-foam sm:text-3xl">
         {question}

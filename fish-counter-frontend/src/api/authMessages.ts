@@ -1,6 +1,5 @@
 import { toApiError } from './axios'
 
-/** Player-facing wording for a failed "Continue with Google" attempt. */
 export function googleSignInMessage(error: unknown): string {
   const failure = toApiError(error)
   switch (failure.status) {

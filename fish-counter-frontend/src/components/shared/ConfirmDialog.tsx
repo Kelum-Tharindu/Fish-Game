@@ -9,23 +9,17 @@ interface ConfirmDialogProps {
   confirmLabel: string
   cancelLabel?: string
   tone?: 'danger' | 'primary'
-  /** A request is running: buttons lock and the dialog cannot be dismissed. */
+
   busy?: boolean
   error?: string | null
   onConfirm: () => void
   onCancel: () => void
-  /** Extra actions rendered between Cancel and Confirm. */
+
   children?: ReactNode
 }
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea'
 
-/**
- * Small accessible modal: role="dialog", labelled, focus moves in and is
- * trapped, Escape cancels, and focus returns to the trigger on close.
- * Initial focus goes to Cancel so a destructive action is never one
- * accidental Enter away.
- */
 export default function ConfirmDialog({
   open,
   title,

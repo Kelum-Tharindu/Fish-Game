@@ -35,7 +35,7 @@ describe('Google login', () => {
     const result = await loginWithGoogle({ credential: 'google-id-token' })
 
     expect(result).toEqual(response)
-    expect(session.history.get[0].url).toBe('/auth/csrf') // fetched right before the POST
+    expect(session.history.get[0].url).toBe('/auth/csrf')                                 
     const post = session.history.post[0]
     expect(JSON.parse(post.data)).toEqual({ credential: 'google-id-token' })
     expect(post.headers?.['X-CSRF-TOKEN']).toBe('csrf-abc')
@@ -84,7 +84,7 @@ describe('profile editing endpoints', () => {
     const sent = (request.data as FormData).get('file') as File
     expect(sent.name).toBe('avatar.jpg')
     expect(sent.type).toBe('image/jpeg')
-    // No forced JSON type: the browser must be free to add the multipart boundary.
+
     expect(String(request.headers?.['Content-Type'] ?? '')).not.toMatch(/application\/json/)
     expect(request.headers?.Authorization).toBe('Bearer jwt-123')
   })

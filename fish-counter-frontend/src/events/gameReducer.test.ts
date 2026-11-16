@@ -55,7 +55,7 @@ describe('gameReducer - round lifecycle', () => {
     expect(next.game?.currentScore).toBe(42.5)
     expect(next.game?.currentRound).toBe(2)
     expect(next.feedback).toEqual({ kind: 'correct', pointsAwarded: 42.5 })
-    expect(next.round).toBeNull() // the spent challenge token is dropped
+    expect(next.round).toBeNull()                                        
   })
 
   it('reports a wrong answer as incorrect feedback', () => {
@@ -74,7 +74,6 @@ describe('gameReducer - round lifecycle', () => {
     })
     expect(timedOut.phase).toBe('timingOut')
 
-    // A second event for the same deadline finds the phase already changed.
     const again = gameReducer(timedOut, { type: 'ROUND_TIMEOUT', payload: { deadlineAt: makeRound().deadlineAt } })
     expect(again).toBe(timedOut)
   })
@@ -101,7 +100,7 @@ describe('gameReducer - consequences of server responses', () => {
   it('LIFE_LOST uses the server-provided remaining lives, not "previous minus one"', () => {
     const state = run([{ type: 'GAME_STARTED', payload: makeGame({ remainingLives: 5 }) }])
     const next = gameReducer(state, { type: 'LIFE_LOST', payload: { remainingLives: 2 } })
-    expect(next.game?.remainingLives).toBe(2) // would be 4 if computed locally
+    expect(next.game?.remainingLives).toBe(2)                                  
     expect(next.lifeLossCount).toBe(1)
   })
 
@@ -150,7 +149,7 @@ describe('gameReducer - consequences of server responses', () => {
 
 describe('gameReducer - stale and invalid events are ignored', () => {
   it('ignores an answer response when no answer is in flight (stale response)', () => {
-    const state = ready() // phase 'ready': nothing was submitted
+    const state = ready()                                        
     const next = gameReducer(state, { type: 'ANSWER_SUBMITTED', payload: makeAnswer() })
     expect(next).toBe(state)
   })
@@ -217,7 +216,7 @@ describe('gameReducer - recovery', () => {
     })
     expect(wrong.phase).toBe('recovery')
     expect(wrong.recovery.status).toBe('idle')
-    expect(wrong.recovery.puzzle).toBeNull() // the old token can never be reused
+    expect(wrong.recovery.puzzle).toBeNull()                                     
     expect(wrong.recovery.lastResult?.correct).toBe(false)
   })
 

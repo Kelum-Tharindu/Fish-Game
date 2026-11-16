@@ -1,21 +1,20 @@
 import { Coins, Layers } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { formatPoints } from '../format'
-import { DIFFICULTY_THEME } from '../theme/difficulty'
-import type { GameState } from '../types'
+import { formatPoints } from '../../format'
+import { DIFFICULTY_THEME } from '../../theme/difficulty'
+import type { GameState } from '../../types'
 import LivesDisplay from './LivesDisplay'
 
 interface GameHudProps {
-  /** Latest server snapshot. Every number shown comes from here. */
+
   game: GameState
   lossCount: number
-  /** The countdown (game or recovery), rendered by the page that owns the deadline. */
+
   timer?: ReactNode
-  /** Trailing actions such as the exit menu button. */
+
   actions?: ReactNode
 }
 
-/** Difficulty, level, round, score and lives - a read-only view of server state. */
 export default function GameHud({ game, lossCount, timer, actions }: GameHudProps) {
   const theme = DIFFICULTY_THEME[game.difficulty]
   const Icon = theme.icon

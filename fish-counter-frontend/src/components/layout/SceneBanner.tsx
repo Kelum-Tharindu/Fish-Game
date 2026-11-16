@@ -1,16 +1,12 @@
 import type { ReactNode } from 'react'
 
 interface SceneBannerProps {
-  /** Wide scene picture with a dark, empty area on the left for text. */
+
   image: string
   children: ReactNode
   className?: string
 }
 
-/**
- * A page header drawn over a scene picture. The picture is decorative
- * (empty alt) and a left-to-right shade keeps the text readable on any size.
- */
 export default function SceneBanner({ image, children, className = '' }: SceneBannerProps) {
   return (
     <section

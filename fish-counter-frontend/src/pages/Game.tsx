@@ -2,41 +2,29 @@ import { ArrowRight, CheckCircle2, Clock, DoorOpen, HeartCrack, XCircle } from '
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import AbandonDialog from '../components/AbandonDialog'
-import AnswerForm from '../components/AnswerForm'
-import ConfirmDialog from '../components/ConfirmDialog'
-import ErrorNotice from '../components/ErrorNotice'
-import FishPuzzle from '../components/FishPuzzle'
-import GameHud from '../components/GameHud'
-import GameTimer from '../components/GameTimer'
-import LoadingSpinner from '../components/LoadingSpinner'
+import AbandonDialog from '../components/game/AbandonDialog'
+import AnswerForm from '../components/game/AnswerForm'
+import ConfirmDialog from '../components/shared/ConfirmDialog'
+import ErrorNotice from '../components/shared/ErrorNotice'
+import FishPuzzle from '../components/game/FishPuzzle'
+import GameHud from '../components/game/GameHud'
+import GameTimer from '../components/game/GameTimer'
+import LoadingSpinner from '../components/shared/LoadingSpinner'
 import { useGame } from '../context/GameContext'
 import type { RoundFeedback } from '../events/gameReducer'
 import { formatPoints } from '../format'
 
-/**
- * The gameplay screen. It only renders `state` and forwards player/timer
- * events to the game controller - it contains no game rules and makes no
- * HTTP calls itself.
- *
- *   click / Enter  -> submitAnswer(n)      -> ANSWER_SUBMITTING ... ANSWER_SUBMITTED
- *   timer expiry   -> handleRoundTimeout() -> ROUND_TIMEOUT ... TIMEOUT_CONFIRMED
- *   Continue click -> continueGame()       -> ROUND_LOADING ... ROUND_LOADED
- */
 export default function Game() {
   const { state, resumeGame, loadRound, submitAnswer, handleRoundTimeout, continueGame, retry } = useGame()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [abandonOpen, setAbandonOpen] = useState(false)
   const [noActiveGame, setNoActiveGame] = useState(false)
-  // Set when the player abandons: skip the "restore game" request the idle state would trigger.
+
   const [leaving, setLeaving] = useState(false)
 
   const { phase, game, round, feedback, error, lifeLossCount } = state
 
-  // Restore state after a reload / direct visit, and fetch the puzzle whenever
-  // the state machine is waiting for one. Both calls are de-duplicated by the
-  // controller, so React Strict Mode's double effect makes one request.
   useEffect(() => {
     if (phase === 'idle') {
       if (leaving) return
@@ -48,7 +36,6 @@ export default function Game() {
     }
   }, [phase, leaving, resumeGame, loadRound])
 
-  // State-driven navigation: other screens take over when the phase says so.
   if (phase === 'levelComplete') return <Navigate to="/result" replace />
   if (phase === 'recovery') return <Navigate to="/recovery" replace />
 
@@ -144,7 +131,6 @@ export default function Game() {
         )}
       </motion.section>
 
-      {/* Exit menu: the server-side clock does NOT pause while this is open. */}
       <ConfirmDialog
         open={menuOpen}
         title="Leave the game screen?"

@@ -1,14 +1,13 @@
-import { formatPoints } from '../format'
-import { DIFFICULTY_THEME } from '../theme/difficulty'
-import type { Difficulty, DifficultyProgress } from '../types'
+import { formatPoints } from '../../format'
+import { DIFFICULTY_THEME } from '../../theme/difficulty'
+import type { Difficulty, DifficultyProgress } from '../../types'
 
 interface ProgressCardProps {
   difficulty: Difficulty
-  /** The server's progress for this difficulty; undefined when never played. */
+
   progress?: DifficultyProgress
 }
 
-/** One difficulty's highest level and total score, with its scene picture. */
 export default function ProgressCard({ difficulty, progress }: ProgressCardProps) {
   const theme = DIFFICULTY_THEME[difficulty]
   const Icon = theme.icon

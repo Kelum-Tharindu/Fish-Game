@@ -19,4 +19,8 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    files: ['src/context/AuthContext.tsx', 'src/context/GameContext.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

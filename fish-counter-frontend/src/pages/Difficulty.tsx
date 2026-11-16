@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router'
 import { toApiError } from '../api/axios'
 import { getProfile } from '../api/playerApi'
 import { useApiQuery } from '../api/useApiQuery'
-import ConfirmDialog from '../components/ConfirmDialog'
-import ErrorNotice from '../components/ErrorNotice'
-import LoadingSpinner from '../components/LoadingSpinner'
+import ConfirmDialog from '../components/shared/ConfirmDialog'
+import ErrorNotice from '../components/shared/ErrorNotice'
+import LoadingSpinner from '../components/shared/LoadingSpinner'
 import { useGame } from '../context/GameContext'
 import { formatPoints } from '../format'
 import { DIFFICULTY_THEME } from '../theme/difficulty'
@@ -32,7 +32,7 @@ export default function Difficulty() {
   const unlockedFor = (difficulty: DifficultyName): number | null => {
     if (!profile.data) return null
     const progress = profile.data.progress.find((p) => p.difficulty === difficulty)
-    return (progress?.highestLevel ?? 0) + 1 // the backend unlocks the next level after the highest completed
+    return (progress?.highestLevel ?? 0) + 1                                                                  
   }
 
   async function play(difficulty: DifficultyName, level?: number) {
@@ -44,7 +44,7 @@ export default function Difficulty() {
     } catch (failure) {
       const apiError = toApiError(failure)
       if (apiError.status === 409 && /active game/i.test(apiError.serverMessage ?? '')) {
-        // Never silently replace a running game: let the player decide.
+
         setConflict({ difficulty, level })
       } else {
         setError(apiError.message)
@@ -120,7 +120,7 @@ export default function Difficulty() {
               key={difficulty}
               className={`card group flex flex-col overflow-hidden !p-0 transition hover:-translate-y-1 ${theme.ring}`}
             >
-              {/* Scene header: the picture's dark left side carries the title. */}
+
               <div className="relative isolate aspect-[2/1] max-h-56 w-full overflow-hidden">
                 <img
                   src={theme.image}

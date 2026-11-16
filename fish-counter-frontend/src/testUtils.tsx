@@ -14,8 +14,6 @@ import type {
   User,
 } from './types'
 
-/* ----------------------------------------------------------------- fixtures */
-
 export const FUTURE_DEADLINE = '2099-01-01T00:00:30.000000Z'
 
 export function makeGame(overrides: Partial<GameState> = {}): GameState {
@@ -86,7 +84,6 @@ export function networkError(): ApiError {
   return new ApiError({ kind: 'network', status: null, message: 'Cannot reach the server.' })
 }
 
-/** A promise you resolve or reject by hand, to control request timing. */
 export function deferred<T>() {
   let resolve!: (value: T) => void
   let reject!: (reason: unknown) => void
@@ -97,7 +94,6 @@ export function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-/** Fake GameApi: every endpoint is a vi.fn() that throws unless a test sets it up. */
 export function makeFakeApi(overrides: Partial<GameApi> = {}) {
   const unexpected = (name: string) =>
     vi.fn(() => Promise.reject(new Error(`Unexpected call to ${name}`)))
@@ -115,8 +111,6 @@ export function makeFakeApi(overrides: Partial<GameApi> = {}) {
   } as { [K in keyof GameApi]: ReturnType<typeof vi.fn> & GameApi[K] }
 }
 
-/* ------------------------------------------------------------------ render */
-
 interface RenderOptions {
   route?: string
   user?: User | null
@@ -124,7 +118,6 @@ interface RenderOptions {
   auth?: Partial<AuthContextValue>
 }
 
-/** Renders a page inside a router, a fake auth context and a real game provider. */
 export function renderApp(ui: ReactElement, options: RenderOptions = {}) {
   const { route = '/', user = testUser, api, auth } = options
   const authValue: AuthContextValue = {

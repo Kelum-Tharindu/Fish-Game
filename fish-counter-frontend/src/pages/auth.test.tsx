@@ -151,7 +151,6 @@ describe('Register page', () => {
     expect(register).toHaveBeenCalledWith({ username: 'fish_player', password: 'password123' })
     expect(Object.keys((register.mock.calls[0] as unknown[])[0] as object)).not.toContain('confirmPassword')
 
-    // Registration does not log the player in: the login page confirms and pre-fills the name.
     expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument()
     expect(screen.getByText(/account created/i)).toBeInTheDocument()
     expect(screen.getByLabelText('Username')).toHaveValue('fish_player')
@@ -181,7 +180,7 @@ describe('Register page', () => {
   it('rejects a password longer than 72 UTF-8 bytes', async () => {
     const user = userEvent.setup()
     const auth = renderAuthPage('register')
-    const tooLong = 'é'.repeat(40) // 40 characters but 80 bytes
+    const tooLong = 'é'.repeat(40)                              
 
     await fillAndSubmit(user, { username: 'fish_player', password: tooLong, confirm: tooLong })
 

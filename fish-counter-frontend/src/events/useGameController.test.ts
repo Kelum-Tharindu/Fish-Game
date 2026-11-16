@@ -14,7 +14,6 @@ import {
 import type { GameEvent } from './gameEvents'
 import { createGameActions } from './useGameController'
 
-/** Builds the controller actions with a recorded event log. */
 function setup(overrides: Partial<GameApi> = {}) {
   const api = makeFakeApi(overrides)
   const events: GameEvent[] = []
@@ -79,7 +78,7 @@ describe('game controller - answering', () => {
     const { actions, api } = await ready({ submitAnswer: vi.fn(() => pending.promise) })
 
     const first = actions.submitAnswer(4)
-    const second = actions.submitAnswer(4) // e.g. a double click / double Enter
+    const second = actions.submitAnswer(4)                                      
     await second
     pending.resolve(makeAnswer())
     await first
@@ -102,7 +101,7 @@ describe('game controller - answering', () => {
           makeAnswer({
             correct: false,
             pointsAwarded: 0,
-            state: makeGame({ remainingLives: 1, livesLost: 2 }), // server says 1 (we had 3)
+            state: makeGame({ remainingLives: 1, livesLost: 2 }),                            
           }),
         ),
       ),
@@ -211,7 +210,7 @@ describe('game controller - failures', () => {
       startGame: vi.fn(() => Promise.resolve(game)),
       getRound: vi.fn(() => Promise.resolve(makeRound())),
       submitAnswer: vi.fn(() => Promise.reject(networkError())),
-      resumeGame: vi.fn(() => Promise.resolve(game)), // server never saw the answer
+      resumeGame: vi.fn(() => Promise.resolve(game)),                               
     })
     await actions.startGame('EASY')
     await actions.loadRound()
@@ -224,7 +223,6 @@ describe('game controller - failures', () => {
     expect(state.phase).toBe('error')
     expect(state.error).toMatch(/not received/i)
 
-    // After the player retries, the token is usable again because the server proved it unspent.
     await actions.retry()
     expect(actions.getState().phase).toBe('ready')
     await actions.submitAnswer(4)
@@ -248,7 +246,7 @@ describe('game controller - failures', () => {
     const state = actions.getState()
     expect(state.phase).toBe('feedback')
     expect(state.feedback?.kind).toBe('timeout')
-    expect(state.game?.remainingLives).toBe(2) // the server's number
+    expect(state.game?.remainingLives).toBe(2)                       
   })
 })
 
@@ -304,7 +302,7 @@ describe('game controller - timeouts', () => {
       timeoutRound: vi.fn(() => Promise.reject(httpError(409, 'Round has not expired'))),
       resumeGame,
     })
-    // The round snapshot's deadline equals the one on screen, as in the real flow.
+
     expect(actions.getState().game?.deadlineAt).toBe(expired)
 
     await actions.handleRoundTimeout(expired)
@@ -322,7 +320,7 @@ describe('game controller - timeouts', () => {
     })
     await actions.handleRoundTimeout(expired)
 
-    expect(api.resumeGame).toHaveBeenCalledTimes(3) // bounded by timeoutPollAttempts
+    expect(api.resumeGame).toHaveBeenCalledTimes(3)                                  
     expect(actions.getState().phase).toBe('error')
   })
 })
@@ -339,7 +337,7 @@ describe('game controller - stale asynchronous responses', () => {
     const loading = actions.loadRound()
     expect(actions.getState().phase).toBe('loading')
 
-    await actions.abandonGame() // newer flow: back to a clean slate
+    await actions.abandonGame()                                     
     expect(actions.getState().phase).toBe('idle')
 
     slowRound.resolve(makeRound({ challengeToken: 'late-token' }))
@@ -375,7 +373,7 @@ describe('game controller - stale asynchronous responses', () => {
       getRound: vi.fn(() => Promise.resolve(makeRound())),
     })
     await actions.startGame('EASY')
-    await Promise.all([actions.loadRound(), actions.loadRound()]) // React Strict Mode effect, double click...
+    await Promise.all([actions.loadRound(), actions.loadRound()])                                             
     expect(api.getRound).toHaveBeenCalledTimes(1)
   })
 })
@@ -417,7 +415,7 @@ describe('game controller - lifecycle', () => {
     })
     await bad.actions.startGame('EASY')
     await expect(bad.actions.abandonGame()).rejects.toMatchObject({ status: 500 })
-    expect(bad.actions.getState().game).not.toBeNull() // not abandoned: nothing was confirmed
+    expect(bad.actions.getState().game).not.toBeNull()                                        
   })
 })
 

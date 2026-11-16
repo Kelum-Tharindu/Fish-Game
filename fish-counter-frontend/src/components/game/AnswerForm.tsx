@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Send } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import LoadingSpinner from './LoadingSpinner'
+import LoadingSpinner from '../shared/LoadingSpinner'
 
 const answerSchema = z.object({
   answer: z
@@ -14,20 +14,15 @@ const answerSchema = z.object({
 type AnswerValues = z.infer<typeof answerSchema>
 
 interface AnswerFormProps {
-  /** Receives the validated numeric answer. */
+
   onSubmit: (answer: number) => void
-  /** Locks the form (request in flight, timed out, ...). */
+
   disabled?: boolean
-  /** Shows the spinner label on the button while the verdict is awaited. */
+
   submitting?: boolean
   submitLabel?: string
 }
 
-/**
- * The numeric answer control. Native form semantics give keyboard support for
- * free (type, press Enter); `inputMode="numeric"` opens the number pad on
- * phones. Input is validated before it ever reaches the game controller.
- */
 export default function AnswerForm({
   onSubmit,
   disabled = false,

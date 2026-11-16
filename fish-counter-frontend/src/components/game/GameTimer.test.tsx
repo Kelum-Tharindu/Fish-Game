@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import GameTimer from './GameTimer'
 
 const START = new Date('2026-11-01T12:00:00.000Z')
-/** Server-style deadline: microsecond precision, `seconds` after START. */
+
 const deadlineIn = (seconds: number) =>
   new Date(START.getTime() + seconds * 1000).toISOString().replace('Z', '123Z')
 
@@ -43,9 +43,9 @@ describe('GameTimer', () => {
 
     advance(400)
     expect(onExpire).toHaveBeenCalledTimes(1)
-    expect(onExpire).toHaveBeenCalledWith(deadline) // untouched, microseconds included
+    expect(onExpire).toHaveBeenCalledWith(deadline)                                    
 
-    advance(10_000) // keeps running in the background: still only one event
+    advance(10_000)                                                         
     expect(onExpire).toHaveBeenCalledTimes(1)
     expect(screen.getByTestId('timer-seconds')).toHaveTextContent('0s')
   })
@@ -77,7 +77,7 @@ describe('GameTimer', () => {
         <GameTimer deadlineAt={deadlineIn(2)} onExpire={onExpire} />
       </StrictMode>,
     )
-    // Strict Mode mounts, unmounts and re-mounts the effect: still one live interval.
+
     expect(vi.getTimerCount()).toBe(1)
 
     advance(3_000)
@@ -112,7 +112,6 @@ describe('GameTimer', () => {
   it('recomputes from the clock after a throttled background tab wakes up', () => {
     render(<GameTimer deadlineAt={deadlineIn(30)} />)
 
-    // The tab slept for 20s: the system clock moved but no interval ticks ran.
     vi.setSystemTime(new Date(START.getTime() + 20_000))
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'))

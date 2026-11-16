@@ -4,13 +4,12 @@ import type { ReactNode } from 'react'
 interface ErrorNoticeProps {
   message: string
   title?: string
-  /** Only pass this where repeating the request is safe. */
+
   onRetry?: () => void
   retryLabel?: string
   children?: ReactNode
 }
 
-/** Friendly, announced error panel with an optional safe-retry action. */
 export default function ErrorNotice({
   message,
   title = 'Something went wrong',

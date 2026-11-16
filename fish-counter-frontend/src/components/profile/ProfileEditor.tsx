@@ -3,12 +3,12 @@ import { Camera, Check, Mail, ShieldCheck, Trash2 } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { ApiError, toApiError } from '../api/axios'
-import { removeAvatar, updateProfile, uploadAvatar } from '../api/playerApi'
-import type { User } from '../types'
-import { ACCEPTED_PHOTO_TYPES, resizeToSquareJpeg, validatePhoto } from '../utils/imageResize'
-import Avatar from './Avatar'
-import LoadingSpinner from './LoadingSpinner'
+import { ApiError, toApiError } from '../../api/axios'
+import { removeAvatar, updateProfile, uploadAvatar } from '../../api/playerApi'
+import type { User } from '../../types'
+import { ACCEPTED_PHOTO_TYPES, resizeToSquareJpeg, validatePhoto } from '../../utils/imageResize'
+import Avatar from '../shared/Avatar'
+import LoadingSpinner from '../shared/LoadingSpinner'
 
 const isAxiosFailure = (error: Error) => 'isAxiosError' in error
 
@@ -24,14 +24,10 @@ type ProfileValues = z.infer<typeof profileSchema>
 
 interface ProfileEditorProps {
   user: User
-  /** Receives the updated user after every successful save (name or photo). */
+
   onUserChange: (user: User) => void
 }
 
-/**
- * Edit the player's own profile: photo and display name. The login username is
- * shown but fixed - it identifies the account and its tokens.
- */
 export default function ProfileEditor({ user, onUserChange }: ProfileEditorProps) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [photoBusy, setPhotoBusy] = useState(false)
@@ -50,12 +46,11 @@ export default function ProfileEditor({ user, onUserChange }: ProfileEditorProps
     defaultValues: { displayName: user.displayName },
   })
 
-  // Only an uploaded photo (a data: URL) can be removed; a Google picture is not ours to delete.
   const hasUploadedPhoto = user.avatar?.startsWith('data:') ?? false
 
   async function onPhotoChosen(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    event.target.value = '' // lets the same file be picked again later
+    event.target.value = ''                                            
     if (!file) return
     setPhotoError(null)
     setPhotoNotice(null)
@@ -70,7 +65,7 @@ export default function ProfileEditor({ user, onUserChange }: ProfileEditorProps
       onUserChange(await uploadAvatar(prepared, prepared.name))
       setPhotoNotice('Photo updated.')
     } catch (error) {
-      // Local problems (e.g. an undecodable image) carry their own wording; HTTP ones are normalised.
+
       setPhotoError(
         error instanceof Error && !(error instanceof ApiError) && !isAxiosFailure(error)
           ? error.message
@@ -115,7 +110,7 @@ export default function ProfileEditor({ user, onUserChange }: ProfileEditorProps
       </h2>
 
       <div className="mt-6 grid gap-8 md:grid-cols-[auto_1fr]">
-        {/* Photo */}
+
         <div className="flex flex-col items-center gap-3 md:w-48">
           <Avatar
             src={user.avatar}
@@ -164,7 +159,6 @@ export default function ProfileEditor({ user, onUserChange }: ProfileEditorProps
           )}
         </div>
 
-        {/* Details */}
         <div>
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div>

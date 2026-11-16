@@ -1,4 +1,4 @@
-/** Fixed positions so rendering stays deterministic (no Math.random in render). */
+
 const BUBBLES = [
   { left: '4%', size: 14, delay: '0s', duration: '17s' },
   { left: '11%', size: 26, delay: '5s', duration: '21s' },
@@ -14,11 +14,6 @@ const BUBBLES = [
   { left: '95%', size: 9, delay: '3s', duration: '15s' },
 ]
 
-/**
- * Decorative rising bubbles. `calm` switches them off entirely, which the game
- * and recovery screens use so nothing drifts across a timed puzzle.
- * Hidden from assistive tech; reduced-motion is handled in index.css.
- */
 export default function Bubbles({ calm = false }: { calm?: boolean }) {
   if (calm) return null
   return (

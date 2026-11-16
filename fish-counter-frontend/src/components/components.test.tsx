@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import AnswerForm from './AnswerForm'
-import ConfirmDialog from './ConfirmDialog'
-import ErrorNotice from './ErrorNotice'
-import FishPuzzle from './FishPuzzle'
-import LivesDisplay from './LivesDisplay'
-import LoadingSpinner from './LoadingSpinner'
+import AnswerForm from './game/AnswerForm'
+import ConfirmDialog from './shared/ConfirmDialog'
+import ErrorNotice from './shared/ErrorNotice'
+import FishPuzzle from './game/FishPuzzle'
+import LivesDisplay from './game/LivesDisplay'
+import LoadingSpinner from './shared/LoadingSpinner'
 
 describe('LivesDisplay', () => {
   it('describes the lives the server reported', () => {
@@ -145,7 +145,7 @@ describe('ConfirmDialog', () => {
     expect(cancel).toHaveFocus()
     await user.tab()
     expect(confirm).toHaveFocus()
-    await user.tab() // wraps around instead of leaving the dialog
+    await user.tab()                                              
     expect(cancel).toHaveFocus()
   })
 

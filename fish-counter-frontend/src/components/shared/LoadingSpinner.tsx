@@ -1,10 +1,9 @@
 interface LoadingSpinnerProps {
   label?: string
-  /** Compact variant for inline use inside buttons. */
+
   inline?: boolean
 }
 
-/** Accessible loading indicator. Plain CSS ring, so it works with reduced motion. */
 export default function LoadingSpinner({ label = 'Loading…', inline = false }: LoadingSpinnerProps) {
   const ring = (
     <span

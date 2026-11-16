@@ -1,16 +1,5 @@
-/**
- * HTTP infrastructure shared by every API service.
- *
- * Responsibilities (and nothing else):
- *  - the base URL (read once from the Vite environment),
- *  - the in-memory token store,
- *  - three preconfigured Axios clients,
- *  - bearer-token injection + single-flight refresh + one retry on 401,
- *  - normalisation of every failure into an `ApiError`.
- *
- * Pages and components never import Axios; they call the API services, which
- * import the clients from here. That keeps authentication details in one place.
- */
+
+
 import axios, {
   AxiosError,
   type AxiosInstance,
@@ -26,18 +15,15 @@ if (!API_BASE_URL) {
   )
 }
 
-/* ------------------------------------------------------------ ApiError */
-
 export type ApiErrorKind = 'http' | 'network' | 'timeout' | 'cancelled'
 
-/** The single error type thrown by every function in `src/api`. */
 export class ApiError extends Error {
   readonly kind: ApiErrorKind
-  /** HTTP status, or null when no response was received. */
+
   readonly status: number | null
-  /** The `message` field of the backend error body, when present. */
+
   readonly serverMessage: string | null
-  /** Server clock at the time of the error, when the body carried one. */
+
   readonly timestamp: string | null
 
   constructor(init: {
@@ -55,7 +41,6 @@ export class ApiError extends Error {
     this.timestamp = init.timestamp ?? null
   }
 
-  /** True when no usable response arrived, so the request outcome is unknown. */
   get isOutcomeUncertain(): boolean {
     return this.kind === 'network' || this.kind === 'timeout'
   }
@@ -65,7 +50,6 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError
 }
 
-/** Player-facing wording for an HTTP status (exported for test fixtures). */
 export function friendlyMessage(status: number, serverMessage: string | null): string {
   switch (status) {
     case 400:
@@ -89,11 +73,6 @@ export function friendlyMessage(status: number, serverMessage: string | null): s
   }
 }
 
-/**
- * Converts anything thrown by Axios (or already normalised) into an ApiError.
- * Not every failure has a JSON `message`: security-filter errors may be empty,
- * HTML or Spring's default error shape, so every field is read defensively.
- */
 export function toApiError(error: unknown): ApiError {
   if (isApiError(error)) return error
 
@@ -138,27 +117,18 @@ export function toApiError(error: unknown): ApiError {
   })
 }
 
-/* ---------------------------------------------------------- Token store */
-
 interface StoredTokens {
   accessToken: string
   refreshToken: string
 }
 
-/**
- * Centralised token manager. Tokens live only in this module's memory:
- * they are never written to localStorage / sessionStorage, never logged and
- * never rendered. The trade-off is that a full page reload requires signing in
- * again; the player's game progress is safe because it is stored server-side.
- * (Silent re-login would need an HttpOnly refresh cookie issued by the backend.)
- */
 let tokens: StoredTokens | null = null
 
 export const tokenStore = {
   getAccessToken: (): string | null => tokens?.accessToken ?? null,
   getRefreshToken: (): string | null => tokens?.refreshToken ?? null,
   hasSession: (): boolean => tokens !== null,
-  /** Replaces BOTH tokens in one assignment so they can never be mismatched. */
+
   set(pair: Pick<TokenPair, 'accessToken' | 'refreshToken'>): void {
     tokens = { accessToken: pair.accessToken, refreshToken: pair.refreshToken }
   },
@@ -170,7 +140,6 @@ export const tokenStore = {
 type AuthFailureListener = () => void
 const authFailureListeners = new Set<AuthFailureListener>()
 
-/** Registers a callback fired when the session can no longer be renewed. */
 export function onAuthFailure(listener: AuthFailureListener): () => void {
   authFailureListeners.add(listener)
   return () => {
@@ -183,39 +152,20 @@ function notifyAuthFailure(): void {
   authFailureListeners.forEach((listener) => listener())
 }
 
-/* -------------------------------------------------------------- Clients */
-
 const baseConfig = {
   baseURL: API_BASE_URL,
   timeout: 15_000,
   headers: { Accept: 'application/json' },
 }
 
-/**
- * CSRF + session-cookie flow (csrf, register, login, logout).
- * `withCredentials` lets the browser keep the JSESSIONID cookie. This client
- * never carries an Authorization header: the backend routes any request that
- * has one through the stateless bearer chain, which ignores the session.
- */
 export const sessionClient: AxiosInstance = axios.create({ ...baseConfig, withCredentials: true })
 
-/** Refresh-token exchange. Deliberately no bearer header and no cookies. */
 export const refreshClient: AxiosInstance = axios.create({ ...baseConfig, withCredentials: false })
 
-/** Protected endpoints: JWT bearer authentication. */
 export const apiClient: AxiosInstance = axios.create({ ...baseConfig, withCredentials: false })
-
-/* ---------------------------------------------------- Single-flight refresh */
 
 let refreshInFlight: Promise<TokenPair> | null = null
 
-/**
- * Exchanges the stored refresh token for a new pair.
- *
- * Refresh tokens rotate and are single-use, so concurrent callers must share
- * ONE request: whoever arrives while a refresh is running awaits the same
- * promise instead of burning the token a second time.
- */
 export function refreshTokens(): Promise<TokenPair> {
   if (refreshInFlight) return refreshInFlight
 
@@ -243,12 +193,9 @@ export function refreshTokens(): Promise<TokenPair> {
   return request
 }
 
-/** True when the server rejected the credentials, as opposed to being unreachable. */
 function isCredentialRejection(error: ApiError): boolean {
   return error.status === 400 || error.status === 401 || error.status === 403
 }
-
-/* ---------------------------------------------------------- Interceptors */
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
 
@@ -263,17 +210,13 @@ apiClient.interceptors.response.use(
   async (error: unknown) => {
     const original = axios.isAxiosError(error) ? (error.config as RetriableConfig | undefined) : undefined
 
-    // Only a first 401 on a protected request earns a refresh + single retry.
-    // `_retried` guarantees there can never be a refresh loop.
     if (axios.isAxiosError(error) && error.response?.status === 401 && original && !original._retried) {
       original._retried = true
       const usedHeader = original.headers.get('Authorization')
       const usedToken = typeof usedHeader === 'string' ? usedHeader.replace(/^Bearer /, '') : null
 
       try {
-        // If another request already rotated the tokens while this one was in
-        // flight, the current access token is newer than the one that failed:
-        // skip the refresh (its refresh token is already spent) and just retry.
+
         if (tokenStore.getAccessToken() === usedToken || tokenStore.getAccessToken() === null) {
           await refreshTokens()
         }
@@ -282,13 +225,12 @@ apiClient.interceptors.response.use(
         if (isCredentialRejection(failure)) notifyAuthFailure()
         throw failure
       }
-      // The request interceptor attaches the new access token on this retry.
+
       return apiClient(original)
     }
 
     const failure = toApiError(error)
-    // A 401 that survives a refresh + retry means the new token was rejected
-    // too: stop pretending to be signed in rather than leaving a dead session.
+
     if (failure.status === 401 && original?._retried) notifyAuthFailure()
     throw failure
   },
