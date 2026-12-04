@@ -280,6 +280,12 @@ npm run dev
 
 Open **http://localhost:3000**. The dev server is pinned to port 3000 with `strictPort` because the backend's CORS allows only `FRONTEND_ORIGIN` (default `http://localhost:3000`). In dev the frontend calls the backend at `VITE_API_BASE_URL` (default `http://localhost:8080/api/v1`).
 
+**Running the backend in IntelliJ IDEA:** the `pom.xml` is in `fish-counter-backend/`, not the repository root, so IntelliJ will not detect a Maven project if you open the root `Fish-Game` folder.
+
+- *Easiest:* **File > Open**, choose `fish-counter-backend/pom.xml` (or the `fish-counter-backend` folder) and select **Open as Project**. The working directory is then the backend folder, so `.env` is found automatically.
+- *Or from the root project:* open the **Maven** tool window, click **+ (Add Maven Projects)** and select `fish-counter-backend/pom.xml` (or right-click the file > **Add as Maven Project**). Then edit the `FishCounterBackendApplication` run configuration and set **Working directory** to `fish-counter-backend`, otherwise `.env` is not loaded.
+- Set the project SDK to a JDK 21 (**File > Project Structure > Project**), then run `FishCounterBackendApplication`. Install the **Lombok** plugin / enable annotation processing if IntelliJ reports missing getters.
+
 ### Optional: Google sign-in
 
 1. In Google Cloud Console create an OAuth client ID of type **Web application** and add `http://localhost:3000` as an authorised JavaScript origin.

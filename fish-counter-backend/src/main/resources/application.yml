@@ -1,12 +1,15 @@
 spring:
   config:
-    import: optional:file:.env[.properties]
+    # .env is resolved from the working directory; the second entry covers starting from the repo root.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:fish-counter-backend/.env[.properties]
   application:
     name: fish-counter-backend
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/fish_counter}
-    username: ${DB_USERNAME:}
-    password: ${DB_PASSWORD:}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:root}
   jpa:
     hibernate:
       ddl-auto: validate
